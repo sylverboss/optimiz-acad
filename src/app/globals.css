@@ -4,31 +4,31 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --background: 220 40% 98%; /* brand-lightblueish */
+    --foreground: 220 17% 17%; /* brand-dark */
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 220 17% 17%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
+    --popover-foreground: 220 17% 17%;
+    --primary: 225 100% 50%; /* brand-blue */
     --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --secondary: 220 33% 96%;
+    --secondary-foreground: 220 17% 17%;
+    --muted: 220 33% 96%;
+    --muted-foreground: 220 9% 45%; /* brand-gray */
+    --accent: 220 33% 96%;
+    --accent-foreground: 220 17% 17%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
+    --input: 220 13% 91%;
+    --ring: 225 100% 50%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -38,26 +38,27 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
   .dark {
-    --background: 240 10% 3.9%;
+    --background: 220 17% 17%; /* brand-dark */
     --foreground: 0 0% 98%;
-    --card: 240 4% 10%;
+    --card: 220 17% 20%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
+    --popover: 220 17% 17%;
     --popover-foreground: 0 0% 98%;
-    --primary: 16 100% 50%; /* Sunset orange */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 271 76% 51%; /* Deep purple */
+    --primary: 225 100% 50%; /* brand-blue */
+    --primary-foreground: 0 0% 98%;
+    --secondary: 220 17% 25%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 4% 12%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 183 100% 74%; /* Electric blue */
-    --accent-foreground: 183 100% 10%;
+    --muted: 220 17% 25%;
+    --muted-foreground: 220 9% 55%; /* brand-gray */
+    --accent: 220 33% 96%;
+    --accent-foreground: 220 17% 17%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 4% 15%;
-    --input: 240 4% 15%;
-    --ring: 16 100% 50%; /* Sunset orange */
+    --border: 220 17% 28%;
+    --input: 220 17% 28%;
+    --ring: 225 100% 50%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -80,5 +81,8 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -1,28 +1,82 @@
 {
   "placeholderImages": [
     {
-      "id": "article1",
-      "description": "A person working on a laptop in a modern office.",
-      "imageUrl": "https://images.unsplash.com/photo-1541560052-5e137f229371?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBsYXB0b3B8ZW58MHx8fHwxNzYyOTcyNDgxfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "person laptop"
+      "id": "article-1",
+      "description": "person discovering hidden talents, looking at mirror reflection, inspirational, modern illustration style",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/37f19e895d-126bf62b513c62aefb4e.png",
+      "imageHint": "hidden potential"
     },
     {
-      "id": "article2",
-      "description": "A group of people collaborating around a table.",
-      "imageUrl": "https://images.unsplash.com/photo-1709715357510-b687304cee3a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx0ZWFtJTIwbWVldGluZ3xlbnwwfHx8fDE3NjI5OTYwODJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "team meeting"
+      "id": "article-2",
+      "description": "career path transformation, professional climbing stairs to success, modern minimalist illustration",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/f68ed06054-5192101e128f55487514.png",
+      "imageHint": "career transformation"
     },
     {
-      "id": "article3",
-      "description": "A person climbing a staircase, symbolizing career growth.",
-      "imageUrl": "https://images.unsplash.com/photo-1705234384679-119488a72a2b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2FyZWVyJTIwZ3Jvd3RofGVufDB8fHx8MTc2MzA0ODA0Mnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "career growth"
+      "id": "article-3",
+      "description": "confident professional standing strong, self-assurance, empowerment, modern illustration style",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/765be92ec0-da160beefff26c6e975c.png",
+      "imageHint": "strong confident"
+    },
+    {
+      "id": "article-4",
+      "description": "AI technology and human collaboration, futuristic workplace, digital transformation, modern illustration",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/7d6c1a4ad8-f614e2810dfa9e6b6c24.png",
+      "imageHint": "AI collaboration"
+    },
+    {
+      "id": "article-5",
+      "description": "person finding authentic path, vision board, personal alignment, inspirational modern illustration",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/c053647030-2256795b32b0e061752d.png",
+      "imageHint": "authentic path"
+    },
+    {
+      "id": "article-6",
+      "description": "professional negotiation, salary discussion, confidence in business meeting, modern illustration style",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/4cb6bb8c7d-e8f099c10c113e15862e.png",
+      "imageHint": "professional negotiation"
     },
     {
       "id": "about-person",
-      "description": "A professional person smiling.",
-      "imageUrl": "https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBwZXJzb258ZW58MHx8fHwxNzYyOTg2ODA3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "description": "Portrait de Ab",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-2.jpg",
       "imageHint": "professional person"
+    },
+    {
+      "id": "author-1",
+      "description": "Auteur",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-1.jpg",
+      "imageHint": "author photo"
+    },
+    {
+      "id": "author-2",
+      "description": "Auteur",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-5.jpg",
+      "imageHint": "author photo"
+    },
+    {
+      "id": "author-3",
+      "description": "Auteur",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-6.jpg",
+      "imageHint": "author photo"
+    },
+    {
+      "id": "author-4",
+      "description": "Auteur",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-2.jpg",
+      "imageHint": "author photo"
+    },
+    {
+      "id": "author-5",
+      "description": "Auteur",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-7.jpg",
+      "imageHint": "author photo"
+    },
+    {
+      "id": "author-6",
+      "description": "Auteur",
+      "imageUrl": "https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-3.jpg",
+      "imageHint": "author photo"
     }
   ]
 }

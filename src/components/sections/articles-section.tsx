@@ -1,72 +1,74 @@
 import Image from 'next/image';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Card, CardContent } from '@/components/ui/card';
+import { content } from '@/lib/content';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
-
-const articles = [
-  {
-    id: "article1",
-    title: "The Art of the Career Pivot",
-    description: "Thinking of a change? Here’s how to make your move seamless and successful."
-  },
-  {
-    id: "article2",
-    title: "5 Skills to Future-Proof Your Career",
-    description: "Stay ahead of the curve by developing these critical abilities for tomorrow's job market."
-  },
-  {
-    id: "article3",
-    title: "From Peer to Leader: A Guide",
-    description: "Stepping into management? Learn the keys to earning respect and leading effectively."
-  }
-];
+import { ArrowRight, Clock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export default function ArticlesSection() {
+  const { title, description, articles, badge: sectionBadge } = content.articles;
+
+  const categoryColors: { [key: string]: string } = {
+    'DÉVELOPPEMENT PERSONNEL': 'bg-purple-100 text-purple-700',
+    'TRANSFORMATION DE CARRIÈRE': 'bg-green-100 text-green-700',
+    'MINDSET': 'bg-orange-100 text-orange-700',
+    'COMPÉTENCES FUTURES': 'bg-indigo-100 text-indigo-700',
+    'ALIGNEMENT PERSONNEL': 'bg-pink-100 text-pink-700',
+    'STRATÉGIE SALARIALE': 'bg-teal-100 text-teal-700',
+  };
+  
   return (
-    <section className="py-16 md:py-24 bg-card">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-headline tracking-tight text-foreground sm:text-4xl md:text-5xl">
-            Recent Transformations
+    <section id="recent-issues" className="py-24 px-4 bg-gradient-to-b from-white to-blue-50/50">
+      <div className="container mx-auto">
+        <div className="text-center mb-16">
+            <Badge variant="secondary" className="bg-primary/10 text-primary mb-4">{sectionBadge}</Badge>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4" dangerouslySetInnerHTML={{__html: title}}>
           </h2>
-          <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Get inspired by stories and strategies from our community.
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            {description}
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {articles.map((article) => {
-            const articleImage = PlaceHolderImages.find(p => p.id === article.id);
-            return (
-              <Card key={article.id} className="overflow-hidden flex flex-col group bg-background">
-                {articleImage && (
-                  <div className="overflow-hidden">
+          {articles.map((article) => (
+              <Card key={article.id} className="group bg-white rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col">
+                {article.image && (
+                  <div className="h-48 overflow-hidden relative">
                     <Image
-                      src={articleImage.imageUrl}
-                      alt={articleImage.description}
-                      width={600}
-                      height={400}
-                      className="object-cover w-full h-48 group-hover:scale-105 transition-transform duration-300"
-                      data-ai-hint={articleImage.imageHint}
+                      src={article.image.src}
+                      alt={article.image.alt}
+                      fill
+                      className="object-cover w-full h-full"
+                      data-ai-hint={article.image.aiHint}
                     />
                   </div>
                 )}
-                <div className="flex flex-col flex-grow p-6">
-                    <CardHeader className="p-0">
-                      <CardTitle className="font-headline tracking-wide">{article.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-0 pt-2 flex-grow">
-                      <CardDescription>{article.description}</CardDescription>
-                    </CardContent>
-                    <CardFooter className="p-0 pt-4">
-                       <Button variant="link" className="p-0 text-accent">
-                        Read More <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </CardFooter>
-                </div>
+                <CardContent className="p-6 flex flex-col flex-grow">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className={`${categoryColors[article.category] || 'bg-gray-100 text-gray-700'} px-3 py-1 rounded-full text-xs font-semibold`}>{article.category}</span>
+                    <span className="text-gray-400 text-sm flex items-center gap-1"><Clock size={14}/> {article.readTime}</span>
+                  </div>
+                  <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">
+                    {article.title}
+                  </h3>
+                  <p className="text-muted-foreground mb-4 leading-relaxed flex-grow">{article.description}</p>
+                   <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <Image src={article.author.avatar} alt={article.author.name} width={32} height={32} className="w-8 h-8 rounded-full" />
+                        <span className="text-sm text-muted-foreground">{article.author.name}</span>
+                      </div>
+                      <a href="#" className="text-primary font-semibold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+                        Lire <ArrowRight className="w-3 h-3" />
+                      </a>
+                    </div>
+                </CardContent>
               </Card>
-            );
-          })}
+          ))}
+        </div>
+        <div className="mt-16 text-center">
+          <Button size="lg">
+              Découvrir tous nos articles
+              <ArrowRight />
+          </Button>
         </div>
       </div>
     </section>

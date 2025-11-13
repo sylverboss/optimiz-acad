@@ -1,0 +1,197 @@
+import { PlaceHolderImages } from "./placeholder-images";
+
+const findImage = (id: string) => {
+    const image = PlaceHolderImages.find(p => p.id === id);
+    return {
+        src: image?.imageUrl || '',
+        alt: image?.description || '',
+        aiHint: image?.imageHint || '',
+    }
+}
+
+export const content = {
+    meta: {
+        title: "Accueil",
+        description: "Transformez votre parcours professionnel avec Optimiz Academy.",
+    },
+    promoBanner: {
+        text: "Développez vos compétences en 2024 avec une réduction limitée de 35% sur le Programme d'Optimisation Professionnelle.",
+        linkText: "En savoir plus",
+        linkUrl: "#",
+    },
+    header: {
+        title: "Optimiz Academy",
+    },
+    hero: {
+        badge: "OPTIMIZ ACADEMY",
+        title: "Transformez <span class=\"text-primary\">votre parcours</span> professionnel",
+        subtitle: "Naviguez le changement avec confiance et atteignez votre véritable potentiel grâce à notre accompagnement personnalisé.",
+        listItems: [
+            "Obtenez de la clarté sur votre parcours professionnel idéal",
+            "Maîtrisez les compétences recherchées sans vous sentir dépassé",
+            "Décrochez un emploi mieux rémunéré avec des conseils d'experts",
+        ],
+        cta: {
+            title: "Commencez avec une évaluation de carrière gratuite",
+            placeholder: "Votre adresse email",
+            buttonText: "Débuter votre transformation",
+            subtext: "✨ Gratuit • Sans engagement • Résultats immédiats",
+        },
+        image: {
+            title: "Votre Transformation",
+            subtitle: "Commence Ici",
+        }
+    },
+    about: {
+        title: "Bonjour - Je suis Ab.",
+        subtitle: "Votre partenaire d'évolution de carrière",
+        introduction: "J'aide les professionnels à pivoter avec confiance en fournissant des outils pratiques et un soutien d'expert continu.",
+        image: findImage('about-person'),
+        persona: [
+            "Comme vous, j'ai traversé les tempêtes du changement de carrière et de l'incertitude corporative. Je sais ce que signifie se tenir à un carrefour de la vie, en se demandant quel chemin prendre.",
+            "Après une décennie à construire des infrastructures sécurisées pour des entreprises de premier plan et à survivre à un licenciement massif, j'ai découvert quelque chose de puissant : chaque revers professionnel contient la graine d'une opportunité encore plus grande. Mais la véritable percée est venue lorsque j'ai finalement pris le temps de me demander : \"Qu'est-ce que je veux vraiment ?\"",
+            "Aujourd'hui, je guide des professionnels comme vous non seulement à travers les transitions de carrière, mais à travers le voyage plus profond de la découverte de soi. Ensemble, nous explorerons des territoires inexplorés de votre potentiel, vous aidant à découvrir ce qui résonne vraiment avec votre moi authentique.",
+            "Dans le monde actuel axé sur l'IA, il ne s'agit pas seulement d'apprendre de nouvelles compétences - il s'agit d'une <strong class=\"text-brand-dark\">réinvention stratégique</strong> qui vous met <strong class=\"text-brand-dark\">vous</strong> aux commandes de votre avenir. Mais plus important encore, il s'agit de faire des choix conscients qui s'alignent avec vos véritables aspirations.",
+            "Je vous aiderai à transformer votre estime de soi, à bâtir une confiance inébranlable et à obtenir des résultats concrets. Mais d'abord, nous plongerons en profondeur pour répondre à la question qui compte le plus : quel avenir voulez-vous créer pour vous-même ?"
+        ],
+        closing: "Prêt à vous lancer dans ce voyage transformateur ? Ab |"
+    },
+    painPoints: {
+        title: "Est-ce vous ? Vous n'êtes pas seul.",
+        challenges: [
+            "Vous regardez les offres d'emploi et sentez que les rôles passionnants sont hors de portée",
+            "Vous voyez l'IA transformer les industries et vous vous demandez comment transformer ce défi en avantage",
+            "Vous recherchez cet équilibre parfait de compétences qui fera que les recruteurs vous remarquent",
+            "Prêt pour le changement mais incertain du chemin qui mène à une vraie croissance de carrière",
+            "L'idée de passer à un nouveau domaine est intimidante et vous rend anxieux",
+            "Vous voulez augmenter votre potentiel de gains mais ne savez pas par où commencer"
+        ]
+    },
+    services: {
+        title: "Votre évolution de carrière <span class=\"text-primary\">commence ici</span>",
+        subtitle: "Découvrez nos programmes conçus pour vous accompagner à chaque étape de votre transformation professionnelle",
+        services: [
+            {
+                id: "service-card-1",
+                icon: "Sprout",
+                title: "Découverte de carrière",
+                badge: { text: "GRATUIT", oldPrice: "197€" },
+                description: "Rejoignez notre communauté d'apprenants visionnaires et commencez votre transformation dès aujourd'hui.",
+                features: [
+                    "Évaluation personnalisée de carrière et bilan de compétences",
+                    "Accès à notre bibliothèque de ressources et guides IA"
+                ],
+                buttonText: "Commencer gratuitement",
+                popular: false,
+            },
+            {
+                id: "service-card-2",
+                icon: "Star",
+                title: "Optimisation de carrière",
+                badge: { text: "PREMIUM" },
+                description: "Votre boîte à outils complète pour une transformation professionnelle réussie.",
+                features: [
+                    "Session stratégique 1:1 avec un expert carrière",
+                    "Refonte professionnelle CV et profil LinkedIn",
+                    "Accompagnement personnalisé et mentorat continu",
+                    "Évaluation complète de personnalité (MBTI)"
+                ],
+                buttonText: "Optimiser ma carrière",
+                popular: true,
+            },
+            {
+                id: "service-card-3",
+                icon: "Rocket",
+                title: "Accélérateur transformation",
+                badge: { text: "ELITE" },
+                description: "Transformez votre expertise en activité de conseil digital prospère.",
+                features: [
+                    "Certification complète en conseil digital",
+                    "Analyse approfondie de personnalité et talents",
+                    "Framework de consultation en affaires numériques",
+                    "Accès exclusif à notre clinique et réseau professionnel"
+                ],
+                buttonText: "Transformer ma carrière",
+                popular: false,
+            }
+        ],
+        cta: {
+            text: "Pas sûr de quel programme choisir ?",
+            linkText: "Parlons de votre situation personnelle"
+        }
+    },
+    articles: {
+        badge: "RESSOURCES OPTIMIZ ACADEMY",
+        title: "Nos derniers <span class=\"text-primary\">articles de transformation</span>",
+        description: "Découvrez des stratégies éprouvées pour accélérer votre évolution professionnelle et personnelle",
+        articles: [
+            {
+                id: "issue-card-1",
+                category: "DÉVELOPPEMENT PERSONNEL",
+                readTime: "5 min",
+                title: "Redécouvrir votre potentiel caché",
+                description: "Comment identifier vos talents naturels et les transformer en compétences professionnelles recherchées. Un voyage introspectif pour révéler ce qui vous rend unique.",
+                author: { name: "Optimiz Academy", avatar: findImage('author-1').src },
+                image: findImage('article-1'),
+            },
+            {
+                id: "issue-card-2",
+                category: "TRANSFORMATION DE CARRIÈRE",
+                readTime: "7 min",
+                title: "L'art de la reconversion réussie",
+                description: "Les 5 étapes essentielles pour pivoter professionnellement sans risque. Des stratégies éprouvées pour transformer votre expérience actuelle en tremplin vers votre nouvelle carrière.",
+                author: { name: "Optimiz Academy", avatar: findImage('author-2').src },
+                image: findImage('article-2'),
+            },
+            {
+                id: "issue-card-3",
+                category: "MINDSET",
+                readTime: "6 min",
+                title: "Construire une confiance inébranlable",
+                description: "Techniques pratiques pour surmonter le syndrome de l'imposteur et développer une estime de soi solide. Transformez vos doutes en force motrice.",
+                author: { name: "Optimiz Academy", avatar: findImage('author-3').src },
+                image: findImage('article-3'),
+            },
+            {
+                id: "issue-card-4",
+                category: "COMPÉTENCES FUTURES",
+                readTime: "8 min",
+                title: "L'IA comme alliée de carrière",
+                description: "Comment maîtriser les outils d'IA pour multiplier votre productivité et votre valeur sur le marché. Devenez indispensable dans l'économie de demain.",
+                author: { name: "Optimiz Academy", avatar: findImage('author-4').src },
+                image: findImage('article-4'),
+            },
+            {
+                id: "issue-card-5",
+                category: "ALIGNEMENT PERSONNEL",
+                readTime: "6 min",
+                title: "Définir votre vision authentique",
+                description: "Un guide pour créer une vision de carrière qui résonne avec vos valeurs profondes. Alignez votre travail avec ce qui compte vraiment pour vous.",
+                author: { name: "Optimiz Academy", avatar: findImage('author-5').src },
+                image: findImage('article-5'),
+            },
+            {
+                id: "issue-card-6",
+                category: "STRATÉGIE SALARIALE",
+                readTime: "5 min",
+                title: "Négocier votre valeur avec assurance",
+                description: "Les secrets pour obtenir le salaire que vous méritez. Techniques de négociation éprouvées et erreurs courantes à éviter lors des entretiens.",
+                author: { name: "Optimiz Academy", avatar: findImage('author-6').src },
+                image: findImage('article-6'),
+            }
+        ],
+    },
+    newsletter: {
+        title: "Pas encore prêt ?",
+        subtitle: "Inscrivez-vous à notre newsletter pour rester informé.",
+        form: {
+            firstNamePlaceholder: "Prénom",
+            emailPlaceholder: "Email",
+            buttonText: "S'abonner"
+        },
+        note: "Nous traiterons vos informations personnelles avec respect et promettons de ne pas spammer."
+    },
+    footer: {
+        copyright: "© {year} Optimiz Academy. Tous droits réservés."
+    }
+};

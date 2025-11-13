@@ -1,33 +1,34 @@
 import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { content } from '@/lib/content';
 
 export default function AboutSection() {
-  const aboutImage = PlaceHolderImages.find(p => p.id === 'about-person');
+  const { title, subtitle, introduction, image, persona, closing } = content.about;
+  const aboutImage = image;
 
   return (
-    <section className="py-16 md:py-24 bg-card">
-      <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-          <div className="flex justify-center">
-            {aboutImage && (
-              <Image
-                src={aboutImage.imageUrl}
-                alt={aboutImage.description}
-                width={400}
-                height={400}
-                className="rounded-full object-cover aspect-square border-4 border-secondary"
-                data-ai-hint={aboutImage.imageHint}
-              />
-            )}
-          </div>
-          <div className="text-center md:text-left">
-            <h2 className="text-3xl font-headline tracking-tight text-foreground sm:text-4xl md:text-5xl">
-              A Personal Welcome
-            </h2>
-            <p className="mt-6 text-lg text-muted-foreground">
-              Welcome to the hub where careers are reimagined. We believe that every professional journey is unique and deserves a personalized approach. With years of experience in career coaching and development, our platform is designed to provide you with the insights and strategies needed to evolve, adapt, and thrive in today's dynamic job market.
-            </p>
-          </div>
+    <section id="introduction" className="py-24 px-4 text-center">
+      <div className="max-w-3xl mx-auto">
+        <h2 className="text-4xl md:text-5xl font-bold mb-2" dangerouslySetInnerHTML={{ __html: title }}></h2>
+        <p className="text-2xl text-primary mb-8">{subtitle}</p>
+        <p className="text-lg text-muted-foreground mb-10">{introduction}</p>
+        <div className="mb-12">
+            <Image
+              src={aboutImage.src}
+              alt={aboutImage.alt}
+              width={96}
+              height={96}
+              className="w-24 h-24 rounded-full mx-auto border-4 border-white shadow-lg"
+              data-ai-hint={aboutImage.aiHint}
+            />
+        </div>
+        <div className="text-left space-y-6 text-muted-foreground text-base leading-relaxed">
+          {persona.map((paragraph, index) => (
+            <p key={index} dangerouslySetInnerHTML={{ __html: paragraph }} />
+          ))}
+        </div>
+        <div className="mt-12">
+          <a href="#" className="text-primary font-semibold hover:underline" dangerouslySetInnerHTML={{ __html: closing }}>
+          </a>
         </div>
       </div>
     </section>
