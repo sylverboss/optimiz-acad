@@ -48,11 +48,16 @@ export const content = {
         introduction: "J'aide les professionnels à pivoter avec confiance en fournissant des outils pratiques et un soutien d'expert continu.",
         image: findImage('about-person'),
         persona: [
-            "Comme vous, j'ai traversé les tempêtes du changement de carrière et de l'incertitude corporative. Je sais ce que signifie se tenir à un carrefour de la vie, en se demandant quel chemin prendre.",
-            "Après une décennie à construire des infrastructures sécurisées pour des entreprises de premier plan et à survivre à un licenciement massif, j'ai découvert quelque chose de puissant : chaque revers professionnel contient la graine d'une opportunité encore plus grande. Mais la véritable percée est venue lorsque j'ai finalement pris le temps de me demander : \"Qu'est-ce que je veux vraiment ?\"",
-            "Aujourd'hui, je guide des professionnels comme vous non seulement à travers les transitions de carrière, mais à travers le voyage plus profond de la découverte de soi. Ensemble, nous explorerons des territoires inexplorés de votre potentiel, vous aidant à découvrir ce qui résonne vraiment avec votre moi authentique.",
-            "Dans le monde actuel axé sur l'IA, il ne s'agit pas seulement d'apprendre de nouvelles compétences - il s'agit d'une <strong class=\"text-brand-dark\">réinvention stratégique</strong> qui vous met <strong class=\"text-brand-dark\">vous</strong> aux commandes de votre avenir. Mais plus important encore, il s'agit de faire des choix conscients qui s'alignent avec vos véritables aspirations.",
-            "Je vous aiderai à transformer votre estime de soi, à bâtir une confiance inébranlable et à obtenir des résultats concrets. Mais d'abord, nous plongerons en profondeur pour répondre à la question qui compte le plus : quel avenir voulez-vous créer pour vous-même ?"
+            "Il y a 3 ans, j'étais en poste dans une grande boîte de la tech. <strong>Plan social massif. Ma vie bascule</strong> comme celle de centaines d'autres collègues. Moi, quarantaine d'années, une famille.",
+            "Ce moment où vous vous retrouvez face à vous-même — j'aurais pu paniquer. J'aurais pu me précipiter sur n'importe quel job.",
+            "Mais j'ai fait un truc différent : <strong>j'ai arrêté de courir.</strong> C'était mon 3ᵉ licenciement économique. Je me suis alors poser <strong>LA vraie question</strong> : \"C'est quoi, MON truc ? Pas celui de mes parents, pas celui qui impressionne LinkedIn. Le mien.\"",
+            "Aujourd'hui, je ne cherche plus de sécurité ailleurs. <strong>Je la crée.</strong>",
+            "Après avoir tout plaqué, je dirige mon agence digitale, je forme des personnes en reconversion, et je fais tout ça depuis La Réunion en partageant le process en toute transparence.",
+            "Si vous êtes à cette étape charnière — licenciement récent, envie de changer, questionnement sur votre avenir — je peux vous accompagner avec ce que j'ai vraiment vécu.",
+            "Ensemble, on va : <br>1. Clarifier ce que vous voulez vraiment (pas ce qu'on attend de vous) <br>2. Identifier les compétences qui vous ouvrent des portes <br>3. Construire votre nouveau parcours étape par étape",
+            "La vraie question n'est pas \"Comment je trouve un job ?\"",
+            "C'est : <strong>\"Qu'est-ce que JE veux vraiment faire ?\"</strong>",
+            "On part de là. Ensuite, on construit le chemin pour y arriver."
         ],
         closing: "Prêt à vous lancer dans ce voyage transformateur ? Ab |"
     },
