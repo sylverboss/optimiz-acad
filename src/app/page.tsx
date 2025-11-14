@@ -7,6 +7,7 @@ import ArticlesSection from '@/components/sections/articles-section';
 import NewsletterSection from '@/components/sections/newsletter-section';
 import ServicesSection from '@/components/sections/services-section';
 import PromoBanner from '@/components/shared/promo-banner';
+import SectionWrapper from '@/components/shared/section-wrapper';
 
 export default function Home() {
   return (
@@ -14,12 +15,24 @@ export default function Home() {
       <PromoBanner />
       <Header />
       <main className="flex-grow">
-        <HeroSection />
-        <AboutSection />
-        <ChallengesSection />
-        <ServicesSection />
-        <ArticlesSection />
-        <NewsletterSection />
+        <SectionWrapper>
+          <HeroSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <AboutSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <ChallengesSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <ServicesSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <ArticlesSection />
+        </SectionWrapper>
+        <SectionWrapper>
+          <NewsletterSection />
+        </SectionWrapper>
       </main>
       <Footer />
     </div>
