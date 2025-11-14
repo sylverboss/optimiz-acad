@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
 import { useEffect, useRef } from 'react';
 import { subscribeToNewsletter } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ const initialState = {
 };
 
 export default function NewsletterSection() {
-  const [state, formAction] = useFormState(subscribeToNewsletter, initialState);
+  const [state, formAction] = useActionState(subscribeToNewsletter, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const { title, subtitle, form, note } = content.newsletter;
