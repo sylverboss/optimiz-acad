@@ -46,18 +46,20 @@ export default function HeroSection() {
           </Badge>
           <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
             {title}{' '}
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={rotatingTitle[index]}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.5 }}
-                className="text-primary inline-block"
-              >
-                {rotatingTitle[index]}
-              </motion.span>
-            </AnimatePresence>
+            <div className="inline-block relative w-[24rem] lg:w-[42rem] text-left">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={rotatingTitle[index]}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="text-primary absolute"
+                >
+                  {rotatingTitle[index]}
+                </motion.span>
+              </AnimatePresence>
+            </div>
           </h1>
           <p className="text-lg text-muted-foreground mb-6 max-w-lg">
             {subtitle}
@@ -128,5 +130,3 @@ export default function HeroSection() {
     </section>
   );
 }
-
-    
