@@ -21,6 +21,16 @@ export const content = {
     },
     header: {
         title: "Optimiz Academy",
+        navLinks: [
+            { text: "Changement de carrière", href: "#" },
+            { text: "Optimisation de carrière", href: "#" },
+            { text: "Accélérateur de carrière", href: "#" },
+            { text: "Mentorat individuel", href: "#" },
+        ],
+        contactButton: {
+            text: "Contact",
+            href: "#"
+        }
     },
     hero: {
         badge: "OPTIMIZ ACADEMY",

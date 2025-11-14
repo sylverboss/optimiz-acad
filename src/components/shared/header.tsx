@@ -1,8 +1,9 @@
 import { Star } from 'lucide-react';
 import { content } from '@/lib/content';
+import { Button } from '@/components/ui/button';
 
 export default function Header() {
-  const { title } = content.header;
+  const { title, navLinks, contactButton } = content.header;
   return (
     <header className="py-4 px-4 md:px-6 lg:px-8 border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="container mx-auto flex items-center justify-between">
@@ -11,6 +12,18 @@ export default function Header() {
           <h1 className="text-xl md:text-2xl font-headline tracking-wider text-foreground">
             {title}
           </h1>
+        </div>
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+          {navLinks.map((link) => (
+            <a key={link.text} href={link.href} className="text-foreground/80 hover:text-primary transition-colors">
+              {link.text}
+            </a>
+          ))}
+        </nav>
+        <div className="hidden md:block">
+            <Button asChild>
+                <a href={contactButton.href}>{contactButton.text}</a>
+            </Button>
         </div>
       </div>
     </header>
