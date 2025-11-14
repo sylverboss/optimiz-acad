@@ -53,7 +53,7 @@ export default function HeroSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5 }}
-                className="text-primary inline-block whitespace-nowrap"
+                className="text-primary inline-block"
               >
                 {rotatingTitle[index]}
               </motion.span>
@@ -128,3 +128,5 @@ export default function HeroSection() {
     </section>
   );
 }
+
+    
