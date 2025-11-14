@@ -57,9 +57,9 @@ export const content = {
             "Ensemble, on va : <br>1. Clarifier ce que vous voulez vraiment (pas ce qu'on attend de vous) <br>2. Identifier les compétences qui vous ouvrent des portes <br>3. Construire votre nouveau parcours étape par étape",
             "La vraie question n'est pas \"Comment je trouve un job ?\"",
             "C'est : <strong>\"Qu'est-ce que JE veux vraiment faire ?\"</strong>",
-            "On part de là. Ensuite, on construit le chemin pour y arriver."
+            "On part de là. Ensuite, on construit le chemin pour y arriver.",
         ],
-        closing: "Prêt à vous lancer dans ce voyage transformateur ? Ab |"
+        closing: "Prêt à passer à l'action ? Parlons-en →"
     },
     painPoints: {
         title: "Est-ce vous ? Vous n'êtes pas seul.",
