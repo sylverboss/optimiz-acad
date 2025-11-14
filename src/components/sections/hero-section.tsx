@@ -46,7 +46,7 @@ export default function HeroSection() {
           </Badge>
           <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
             {title}{' '}
-            <div className="inline-block relative w-[24rem] lg:w-[42rem] text-left">
+            <div className="inline-flex items-baseline relative w-[24rem] lg:w-[42rem] text-left">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={rotatingTitle[index]}
