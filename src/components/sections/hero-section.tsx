@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@ export default function HeroSection() {
             <Star className="mr-2 h-4 w-4" />
             {badge}
           </Badge>
-          <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight h-24 lg:h-32">
+          <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
             {title}{' '}
             <AnimatePresence mode="wait">
               <motion.span
@@ -52,7 +53,7 @@ export default function HeroSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5 }}
-                className="text-primary inline-block"
+                className="text-primary inline-block whitespace-nowrap"
               >
                 {rotatingTitle[index]}
               </motion.span>
