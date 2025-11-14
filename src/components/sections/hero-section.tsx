@@ -1,11 +1,23 @@
+"use client";
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ArrowRight, Check, Star, GraduationCap, Rocket, Lightbulb, Trophy, Target } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { content } from '@/lib/content';
+import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 
 export default function HeroSection() {
-  const { badge, title, subtitle, listItems, cta, image } = content.hero;
+  const { badge, title, rotatingTitle, subtitle, listItems, cta, image } = content.hero;
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prevIndex) => (prevIndex + 1) % rotatingTitle.length);
+    }, 3000); // Change text every 3 seconds
+    return () => clearInterval(interval);
+  }, [rotatingTitle.length]);
 
   return (
     <section id="hero" className="py-24 px-4 min-h-[700px] lg:h-auto flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50/30 to-indigo-50/50">
@@ -31,7 +43,21 @@ export default function HeroSection() {
             <Star className="mr-2 h-4 w-4" />
             {badge}
           </Badge>
-          <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight" dangerouslySetInnerHTML={{ __html: title }}></h1>
+          <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight h-24 lg:h-32">
+            {title}{' '}
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={rotatingTitle[index]}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5 }}
+                className="text-primary inline-block"
+              >
+                {rotatingTitle[index]}
+              </motion.span>
+            </AnimatePresence>
+          </h1>
           <p className="text-lg text-muted-foreground mb-6 max-w-lg">
             {subtitle}
           </p>

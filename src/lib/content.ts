@@ -34,7 +34,12 @@ export const content = {
     },
     hero: {
         badge: "OPTIMIZ ACADEMY",
-        title: "Transformez <span class=\"text-primary\">votre parcours</span> professionnel",
+        title: "Transformez",
+        rotatingTitle: [
+            "Votre Carrière",
+            "Vos Compétences",
+            "Vous",
+        ],
         subtitle: "Naviguez le changement avec confiance et atteignez votre véritable potentiel grâce à notre accompagnement personnalisé.",
         listItems: [
             "Obtenez de la clarté sur votre parcours professionnel idéal",
@@ -107,6 +112,7 @@ export const content = {
                 badge: { text: "PREMIUM" },
                 description: "Vous savez où vous allez. Maintenant, on construit ensemble le chemin pour y arriver: CV, LinkedIn, stratégie claire. Sans tourner en rond.",
                 features: [
+                    "Tout de Clarification +",
                     "Session stratégique 1:1",
                     "Accompagnement personnalisé continu",
                     "Refonte CV et profil LinkedIn",
@@ -122,8 +128,9 @@ export const content = {
                 badge: { text: "ELITE" },
                 description: "Vous voulez être à votre compte mais ne savez pas par où commencer ? On vous guide de A à Z : positionnement, premiers clients, pricing, tout.",
                 features: [
+                    "Tout d'Optimisation + ",
                     "Formation complète Stratégiste Digital",
-                    "Repositionner votre savoir-faire",
+                    "Repositionnement de votre savoir-faire",
                     "Framework consultation prêt-à-l'emploi",
                     "Accès clinique digitale et réseau pro"
                 ],
