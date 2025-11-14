@@ -46,7 +46,7 @@ export default function HeroSection() {
           </Badge>
           <h1 className="text-4xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
             {title}{' '}
-            <div className="inline-flex items-baseline relative w-[24rem] lg:w-[42rem] text-left">
+            <div className="relative inline-block w-[24rem] lg:w-[42rem] text-left">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={rotatingTitle[index]}
@@ -54,7 +54,7 @@ export default function HeroSection() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.3 }}
-                  className="text-primary absolute"
+                  className="text-primary absolute left-0"
                 >
                   {rotatingTitle[index]}
                 </motion.span>
