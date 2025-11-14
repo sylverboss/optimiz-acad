@@ -22,10 +22,10 @@ export const content = {
     header: {
         title: "Optimiz Academy",
         navLinks: [
-            { text: "Changement de carrière", href: "#" },
-            { text: "Optimisation de carrière", href: "#" },
-            { text: "Accélérateur de carrière", href: "#" },
-            { text: "Mentorat individuel", href: "#" },
+            { text: "Clarification", href: "#" },
+            { text: "Optimisation", href: "#" },
+            { text: "Transformation ", href: "#" },
+            { text: "Mentorat", href: "#" },
         ],
         contactButton: {
             text: "Contact",
@@ -64,7 +64,7 @@ export const content = {
             "Aujourd'hui, je ne cherche plus de sécurité ailleurs. <strong>Je la crée.</strong>",
             "Après avoir tout plaqué, je dirige mon agence digitale, je forme des personnes en reconversion, et je fais tout ça depuis La Réunion en partageant le process en toute transparence.",
             "Si vous êtes à cette étape charnière — licenciement récent, envie de changer, questionnement sur votre avenir — je peux vous accompagner avec ce que j'ai vraiment vécu.",
-            "Ensemble, on va : <br>1. Clarifier ce que vous voulez vraiment (pas ce qu'on attend de vous) <br>2. Identifier les compétences qui vous ouvrent des portes <br>3. Construire votre nouveau parcours étape par étape",
+            "Ensemble, et avec l’equipe de mentor qui m'entoure, on va : <br>1. Clarifier ce que vous voulez vraiment (pas ce qu'on attend de vous) <br>2. Identifier les compétences qui vous ouvrent des portes <br>3. Construire votre nouveau parcours étape par étape",
             "La vraie question n'est pas \"Comment je trouve un job ?\"",
             "C'est : <strong>\"Qu'est-ce que JE veux vraiment faire ?\"</strong>",
             "On part de là. Ensuite, on construit le chemin pour y arriver.",
@@ -89,12 +89,13 @@ export const content = {
             {
                 id: "service-card-1",
                 icon: "Sprout",
-                title: "Découverte de carrière",
-                badge: { text: "GRATUIT", oldPrice: "197€" },
-                description: "Rejoignez notre communauté d'apprenants visionnaires et commencez votre transformation dès aujourd'hui.",
+                title: "Clarification de <br/>carrière",
+                badge: { text: "GRATUIT", oldPrice: "97€" },
+                description: "Vous hésitez entre plusieurs chemins ? Prenez le temps de clarifier ce qui a vraiment du sens pour vous. C'est gratuit.                  ",
                 features: [
-                    "Évaluation personnalisée de carrière et bilan de compétences",
-                    "Accès à notre bibliothèque de ressources et guides IA"
+                    "Rejoignez notre communauté Skool",
+                    "Évaluation personnalisée de carrière",
+                    "Accès bibliothèque de ressources et guides"
                 ],
                 buttonText: "Commencer gratuitement",
                 popular: false,
@@ -102,14 +103,14 @@ export const content = {
             {
                 id: "service-card-2",
                 icon: "Star",
-                title: "Optimisation de carrière",
+                title: "Optimisation de <br/>carrière",
                 badge: { text: "PREMIUM" },
-                description: "Votre boîte à outils complète pour une transformation professionnelle réussie.",
+                description: "Vous savez où vous allez. Maintenant, on construit ensemble le chemin pour y arriver: CV, LinkedIn, stratégie claire. Sans tourner en rond.",
                 features: [
-                    "Session stratégique 1:1 avec un expert carrière",
-                    "Refonte professionnelle CV et profil LinkedIn",
-                    "Accompagnement personnalisé et mentorat continu",
-                    "Évaluation complète de personnalité (MBTI)"
+                    "Session stratégique 1:1",
+                    "Accompagnement personnalisé continu",
+                    "Refonte CV et profil LinkedIn",
+                    "Évaluation complète de personnalité (MBTI & VIA)"
                 ],
                 buttonText: "Optimiser ma carrière",
                 popular: true,
@@ -117,14 +118,14 @@ export const content = {
             {
                 id: "service-card-3",
                 icon: "Rocket",
-                title: "Accélérateur transformation",
+                title: "Transformation de <br/>carrière",
                 badge: { text: "ELITE" },
-                description: "Transformez votre expertise en activité de conseil digital prospère.",
+                description: "Vous voulez être à votre compte mais ne savez pas par où commencer ? On vous guide de A à Z : positionnement, premiers clients, pricing, tout.",
                 features: [
-                    "Certification complète en conseil digital",
-                    "Analyse approfondie de personnalité et talents",
-                    "Framework de consultation en affaires numériques",
-                    "Accès exclusif à notre clinique et réseau professionnel"
+                    "Formation complète Stratégiste Digital",
+                    "Repositionner votre savoir-faire",
+                    "Framework consultation prêt-à-l'emploi",
+                    "Accès clinique digitale et réseau pro"
                 ],
                 buttonText: "Transformer ma carrière",
                 popular: false,

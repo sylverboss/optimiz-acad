@@ -60,7 +60,7 @@ export default function ServicesSection() {
                                     <div className={`w-16 h-16 ${service.popular ? 'bg-blue-50' : 'bg-gray-100'} rounded-full flex items-center justify-center mb-4`}>
                                         {Icon && <Icon className="text-primary text-2xl" />}
                                     </div>
-                                    <CardTitle className="text-2xl font-bold mb-3 text-foreground">{service.title}</CardTitle>
+                                    <CardTitle className="text-2xl font-bold mb-3 text-foreground" dangerouslySetInnerHTML={{ __html: service.title }}></CardTitle>
                                     <div className="flex items-center gap-2 mb-4">
                                         <span className={`${badgeColors[service.badge.text]} px-3 py-1 rounded-full text-sm font-medium`}>{service.badge.text}</span>
                                         {service.badge.oldPrice && <span className="text-gray-400 line-through text-sm">{service.badge.oldPrice}</span>}
