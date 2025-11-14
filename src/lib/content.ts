@@ -15,7 +15,7 @@ export const content = {
         description: "Transformez votre parcours professionnel avec Optimiz Academy.",
     },
     promoBanner: {
-        text: "Développez vos compétences en 2024 avec une réduction limitée de 35% sur le Programme d'Optimisation Professionnelle.",
+        text: "Développez vos compétences en 2026 avec une réduction limitée de 35% sur le Programme d'Optimisation Professionnelle.",
         linkText: "En savoir plus",
         linkUrl: "#",
     },
