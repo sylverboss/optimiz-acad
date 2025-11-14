@@ -215,6 +215,44 @@ export const content = {
         note: "Nous traiterons vos informations personnelles avec respect et promettons de ne pas spammer."
     },
     footer: {
-        copyright: "© {year} Optimiz Academy. Tous droits réservés."
-    }
+        brand: {
+          name: "OPTIMIZ ACADEMY",
+          description: "Votre partenaire carrière.",
+        },
+        columns: [
+          {
+            title: "PROGRAMMES",
+            links: [
+              { text: "Clarification", href: "#" },
+              { text: "Optimisation", href: "#" },
+              { text: "Transformation", href: "#" },
+              { text: "Mentorat", href: "#" },
+            ],
+          },
+          {
+            title: "CONTACT",
+            links: [
+              { text: "Email", href: "mailto:contact@optimiz.academy", icon: "mail" },
+              { text: "WhatsApp", href: "#", icon: "whatsapp" },
+              { text: "Support", href: "#", icon: "support" },
+            ],
+          },
+          {
+            title: "SUIVEZ-NOUS",
+            links: [
+              { text: "LinkedIn", href: "#", icon: "linkedin" },
+              { text: "YouTube", href: "#", icon: "youtube" },
+              { text: "Facebook", href: "#", icon: "facebook" },
+            ],
+          },
+        ],
+        legal: {
+          copyright: "© {year} Optimiz Academy • La Réunion 🇷🇪",
+          links: [
+            { text: "Mentions légales", href: "#" },
+            { text: "CGV", href: "#" },
+            { text: "Politique de confidentialité", href: "#" },
+          ],
+        },
+      },
 };
