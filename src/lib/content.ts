@@ -22,10 +22,10 @@ export const content = {
     header: {
         title: "Optimiz Academy",
         navLinks: [
-            { text: "Clarification", href: "#" },
-            { text: "Optimisation", href: "#" },
-            { text: "Transformation ", href: "#" },
-            { text: "Mentorat", href: "#" },
+            { text: "Clarifie", href: "#" },
+            { text: "Optimise", href: "#" },
+            { text: "Transforme ", href: "#" },
+            { text: "Excelle", href: "#" },
         ],
         contactButton: {
             text: "Contact",
@@ -94,7 +94,7 @@ export const content = {
             {
                 id: "service-card-1",
                 icon: "Sprout",
-                title: "Clarification de <br/>carrière",
+                title: "Clarifie",
                 badge: { text: "GRATUIT", oldPrice: "97€" },
                 description: "Vous hésitez entre plusieurs chemins ? Prenez le temps de clarifier ce qui a vraiment du sens pour vous. C'est gratuit.                  ",
                 features: [
@@ -108,7 +108,7 @@ export const content = {
             {
                 id: "service-card-2",
                 icon: "Star",
-                title: "Optimisation de <br/>carrière",
+                title: "Optimise",
                 badge: { text: "PREMIUM" },
                 description: "Vous savez où vous allez. Maintenant, on construit ensemble le chemin pour y arriver: CV, LinkedIn, stratégie claire. Sans tourner en rond.",
                 features: [
@@ -124,7 +124,7 @@ export const content = {
             {
                 id: "service-card-3",
                 icon: "Rocket",
-                title: "Transformation de <br/>carrière",
+                title: "Transforme",
                 badge: { text: "ELITE" },
                 description: "Vous voulez être à votre compte mais ne savez pas par où commencer ? On vous guide de A à Z : positionnement, premiers clients, pricing, tout.",
                 features: [
