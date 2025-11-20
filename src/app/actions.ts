@@ -1,28 +1,71 @@
+
 "use server";
 
 import { z } from 'zod';
 
-export async function subscribeToNewsletter(prevState: { message: string }, formData: FormData) {
+type SubscriptionState = {
+  message: string;
+  status: 'success' | 'error' | 'idle';
+};
+
+export async function subscribeToNewsletter(prevState: SubscriptionState, formData: FormData): Promise<SubscriptionState> {
   const schema = z.object({
-    email: z.string().email({ message: "Please enter a valid email address." }),
+    firstName: z.string().min(1, { message: "Veuillez entrer votre prénom." }),
+    email: z.string().email({ message: "Veuillez entrer une adresse email valide." }),
   });
 
   const parsed = schema.safeParse({
+    firstName: formData.get('firstName'),
     email: formData.get('email'),
   });
 
   if (!parsed.success) {
-    return { message: `Error: ${parsed.error.errors[0].message}` };
+    return { message: parsed.error.errors[0].message, status: 'error' };
   }
 
-  const email = parsed.data.email;
+  const { firstName, email } = parsed.data;
+  const BEEHIIV_API_KEY = process.env.BEEHIIV_API_KEY;
+  const BEEHIIV_PUBLICATION_ID = process.env.BEEHIIV_PUBLICATION_ID;
 
-  // Here you would typically save the email to a database like Firestore.
-  // For this example, we'll just log it and return a success message.
-  console.log(`New newsletter subscription: ${email}`);
-  
-  // In a real app, you might have error handling for the DB write.
-  // e.g., if (error) return { message: 'Error: Could not subscribe.' };
+  if (!BEEHIIV_API_KEY || !BEEHIIV_PUBLICATION_ID) {
+    console.error('Beehiiv API Key or Publication ID is not configured.');
+    return { message: 'Le service de newsletter est actuellement indisponible.', status: 'error' };
+  }
 
-  return { message: 'Thank you for subscribing!' };
+  try {
+    const response = await fetch(`https://api.beehiiv.com/v2/publications/${BEEHIIV_PUBLICATION_ID}/subscriptions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${BEEHIIV_API_KEY}`,
+      },
+      body: JSON.stringify({
+        email: email,
+        send_welcome_email: true,
+        custom_fields: [
+            {
+                name: "first_name",
+                value: firstName
+            }
+        ]
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Beehiiv API Error:', errorData);
+      // Try to provide a user-friendly message
+      const errorMessage = errorData.errors?.[0]?.message || "Une erreur est survenue.";
+      if (errorMessage.includes('is already subscribed')) {
+        return { message: 'Vous êtes déjà inscrit !', status: 'success' };
+      }
+      return { message: `Erreur : ${errorMessage}`, status: 'error' };
+    }
+
+    return { message: `Merci ${firstName}, votre inscription est confirmée !`, status: 'success' };
+
+  } catch (error) {
+    console.error('Failed to subscribe to newsletter', error);
+    return { message: 'Impossible de traiter votre demande. Veuillez réessayer.', status: 'error' };
+  }
 }
