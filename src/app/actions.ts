@@ -42,8 +42,6 @@ export async function subscribeToNewsletter(prevState: SubscriptionState, formDa
     tags.push('reconversion', 'etape_clarification');
   } else if (audience === 'entrepreneur') {
     tags.push('entrepreneur', 'etape_optimisation');
-  } else if (audience === 'autre') {
-    tags.push('autre_profil');
   }
 
   try {
