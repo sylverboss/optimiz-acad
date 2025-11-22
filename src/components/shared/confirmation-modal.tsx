@@ -3,7 +3,8 @@
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, PartyPopper } from "lucide-react";
+import { PartyPopper } from "lucide-react";
+import { content } from "@/lib/content";
 
 interface ConfirmationModalProps {
   open: boolean;
@@ -11,6 +12,7 @@ interface ConfirmationModalProps {
 }
 
 export default function ConfirmationModal({ open, onOpenChange }: ConfirmationModalProps) {
+  const { title, description, buttonText } = content.confirmationModal;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md text-center p-8">
@@ -18,14 +20,14 @@ export default function ConfirmationModal({ open, onOpenChange }: ConfirmationMo
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
                 <PartyPopper className="h-10 w-10 text-green-600" />
             </div>
-          <DialogTitle className="text-2xl font-bold">Bienvenue dans la communauté !</DialogTitle>
+          <DialogTitle className="text-2xl font-bold">{title}</DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            Merci d'avoir confirmé votre adresse e-mail. Vous êtes maintenant prêt à recevoir nos meilleures stratégies et conseils pour transformer votre carrière.
+            {description}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-6">
           <Button onClick={() => onOpenChange(false)} className="w-full">
-            Continuer vers le site
+            {buttonText}
           </Button>
         </div>
       </DialogContent>

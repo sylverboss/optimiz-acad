@@ -1,3 +1,4 @@
+
 import { PlaceHolderImages } from "./placeholder-images";
 
 const findImage = (id: string) => {
@@ -213,6 +214,11 @@ export const content = {
             buttonText: "S'abonner"
         },
         note: "Nous traiterons vos informations personnelles avec respect et promettons de ne pas spammer."
+    },
+    confirmationModal: {
+        title: "Bienvenue dans la communauté !",
+        description: "Merci d'avoir confirmé votre adresse e-mail. Vous êtes maintenant prêt à recevoir nos meilleures stratégies et conseils pour transformer votre carrière.",
+        buttonText: "Continuer vers le site"
     },
     footer: {
         brand: {
