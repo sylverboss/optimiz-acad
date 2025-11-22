@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react';
 import { content } from '@/lib/content';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export default function Header() {
   const { title, navLinks, contactButton } = content.header;
@@ -15,7 +16,14 @@ export default function Header() {
         </div>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           {navLinks.map((link) => (
-            <a key={link.text} href={link.href} className="text-foreground/80 hover:text-primary transition-colors">
+            <a
+              key={link.text}
+              href={link.href}
+              className={cn(
+                "text-foreground/80 hover:text-primary transition-colors relative",
+                link.specialEffect && "animate-pulse"
+              )}
+            >
               {link.text}
             </a>
           ))}
