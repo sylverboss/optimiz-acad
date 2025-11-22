@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useActionState } from 'react';
+import { useActionState, useTransition } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { subscribeToNewsletter } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -24,11 +24,11 @@ export default function NewsletterSection() {
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState<FormStep>('initial');
   const [formData, setFormData] = useState({ firstName: '', email: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const { title, subtitle, form, note } = content.newsletter;
 
   useEffect(() => {
-    if (state.status === 'error') {
+    if (state.status === 'error' && !isPending) {
       toast({
         title: 'Échec de l’inscription',
         description: state.message,
@@ -36,13 +36,11 @@ export default function NewsletterSection() {
       });
       // Reset to initial form if there's an error
       setStep('initial');
-      setIsSubmitting(false);
     }
-    if (state.status === 'success') {
+    if (state.status === 'success' && !isPending) {
       setStep('success');
-      setIsSubmitting(false);
     }
-  }, [state, toast]);
+  }, [state, toast, isPending]);
 
   const handleInitialSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -57,12 +55,13 @@ export default function NewsletterSection() {
   };
 
   const handleAudienceSelect = (audience: string) => {
-    setIsSubmitting(true);
     const finalFormData = new FormData();
     finalFormData.append('firstName', formData.firstName);
     finalFormData.append('email', formData.email);
     finalFormData.append('audience', audience);
-    formAction(finalFormData);
+    startTransition(() => {
+        formAction(finalFormData);
+    });
   };
 
   const QualificationStep = () => (
@@ -82,18 +81,18 @@ export default function NewsletterSection() {
           size="lg" 
           className="w-full h-auto py-4 text-base justify-center" 
           onClick={() => handleAudienceSelect('reconversion')}
-          disabled={isSubmitting}
+          disabled={isPending}
         >
-          {isSubmitting ? <Loader2 className="animate-spin" /> : <><RefreshCw className="mr-2" /> En reconversion professionnelle</>}
+          {isPending ? <Loader2 className="animate-spin" /> : <><RefreshCw className="mr-2" /> En reconversion professionnelle</>}
         </Button>
         <Button 
           variant="outline" 
           size="lg" 
           className="w-full h-auto py-4 text-base justify-center" 
           onClick={() => handleAudienceSelect('entrepreneur')}
-          disabled={isSubmitting}
+          disabled={isPending}
         >
-          {isSubmitting ? <Loader2 className="animate-spin" /> : <><Rocket className="mr-2" /> Entrepreneur/Artisan/Coach</>}
+          {isPending ? <Loader2 className="animate-spin" /> : <><Rocket className="mr-2" /> Entrepreneur/Artisan/Coach</>}
         </Button>
       </div>
     </motion.div>
