@@ -24,8 +24,8 @@ export async function subscribeToNewsletter(prevState: SubscriptionState, formDa
   }
 
   const { firstName, email } = parsed.data;
-  const BEEHIIV_API_KEY = process.env.BEEHIIV_API_KEY;
-  const BEEHIIV_PUBLICATION_ID = process.env.BEEHIIV_PUBLICATION_ID;
+  const BEEHIIV_API_KEY = process.env.NEXT_PUBLIC_BEEHIIV_API_KEY;
+  const BEEHIIV_PUBLICATION_ID = process.env.NEXT_PUBLIC_BEEHIIV_PUBLICATION_ID;
 
   if (!BEEHIIV_API_KEY || !BEEHIIV_PUBLICATION_ID) {
     console.error('Beehiiv API Key or Publication ID is not configured.');
