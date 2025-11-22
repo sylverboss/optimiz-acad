@@ -21,7 +21,7 @@ export default function Header() {
               href={link.href}
               className={cn(
                 "text-foreground/80 hover:text-primary transition-colors relative",
-                link.specialEffect && "animate-pulse"
+                link.specialEffect && "text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-500 to-orange-500 animate-text-spotlight"
               )}
             >
               {link.text}
