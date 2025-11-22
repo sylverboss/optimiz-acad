@@ -12,7 +12,7 @@ export async function subscribeToNewsletter(prevState: SubscriptionState, formDa
   const schema = z.object({
     firstName: z.string().min(1, { message: "Veuillez entrer votre prénom." }),
     email: z.string().email({ message: "Veuillez entrer une adresse email valide." }),
-    audience: z.enum(['reconversion', 'entrepreneur']).optional(),
+    audience: z.enum(['reconversion', 'entrepreneur', 'autre']).optional(),
   });
 
   const parsed = schema.safeParse({
@@ -42,6 +42,8 @@ export async function subscribeToNewsletter(prevState: SubscriptionState, formDa
     tags.push('reconversion', 'etape_clarification');
   } else if (audience === 'entrepreneur') {
     tags.push('entrepreneur', 'etape_optimisation');
+  } else if (audience === 'autre') {
+    tags.push('autre_profil');
   }
 
   try {

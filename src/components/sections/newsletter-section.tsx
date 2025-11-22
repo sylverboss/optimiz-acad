@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { content } from '@/lib/content';
-import { ArrowRight, CheckCircle2, Loader2, Rocket, RefreshCw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, Rocket, RefreshCw, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const initialState = {
@@ -83,7 +83,7 @@ export default function NewsletterSection() {
           onClick={() => handleAudienceSelect('reconversion')}
           disabled={isPending}
         >
-          {isPending ? <Loader2 className="animate-spin" /> : <><RefreshCw className="mr-2" /> En reconversion professionnelle</>}
+          {isPending ? <Loader2 className="animate-spin" /> : <><RefreshCw className="mr-2" /> En reconversion</>}
         </Button>
         <Button 
           variant="outline" 
@@ -92,7 +92,16 @@ export default function NewsletterSection() {
           onClick={() => handleAudienceSelect('entrepreneur')}
           disabled={isPending}
         >
-          {isPending ? <Loader2 className="animate-spin" /> : <><Rocket className="mr-2" /> Entrepreneur/Artisan/Coach</>}
+          {isPending ? <Loader2 className="animate-spin" /> : <><Rocket className="mr-2" /> Entrepreneur</>}
+        </Button>
+         <Button 
+          variant="outline" 
+          size="lg" 
+          className="w-full h-auto py-4 text-base justify-center" 
+          onClick={() => handleAudienceSelect('autre')}
+          disabled={isPending}
+        >
+          {isPending ? <Loader2 className="animate-spin" /> : <><HelpCircle className="mr-2" /> Autre</>}
         </Button>
       </div>
     </motion.div>
@@ -151,7 +160,7 @@ export default function NewsletterSection() {
         <AnimatePresence mode="wait">
           {step === 'initial' && <InitialForm />}
           {step === 'qualify' && <QualificationStep />}
-          {step === 'success' && <SuccessMessage />}
+          {step ==='success' && <SuccessMessage />}
         </AnimatePresence>
       </div>
     </section>
