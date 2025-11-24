@@ -7,18 +7,28 @@ import { ArrowRight, Check, Star, GraduationCap, Rocket, Lightbulb, Trophy, Targ
 import { Badge } from '@/components/ui/badge';
 import { content } from '@/lib/content';
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 
 export default function HeroSection() {
   const { badge, title, rotatingTitle, subtitle, listItems, cta, image } = content.hero;
   const [index, setIndex] = useState(0);
+  const [email, setEmail] = useState('');
+  const router = useRouter();
 
   useEffect(() => {
     const interval = setInterval(() => {
       setIndex((prevIndex) => (prevIndex + 1) % rotatingTitle.length);
-    }, 3000); // Change text every 3 seconds
+    }, 3000);
     return () => clearInterval(interval);
   }, [rotatingTitle.length]);
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (email) {
+      router.push(`/career-assessment?email=${encodeURIComponent(email)}`);
+    }
+  };
 
   return (
     <section id="hero" className="py-24 px-4 min-h-[700px] lg:h-auto flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50/30 to-indigo-50/50">
@@ -77,10 +87,13 @@ export default function HeroSection() {
 
           <div id="hero-cta" className="max-w-md">
             <p className="mb-3 text-muted-foreground font-medium">{cta.title}</p>
-            <form className="space-y-3">
+            <form onSubmit={handleFormSubmit} className="space-y-3">
               <Input
                 type="email"
                 placeholder={cta.placeholder}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
                 className="w-full px-4 py-4 border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:outline-none text-base h-auto"
               />
               <Button type="submit" size="lg" className="w-full px-6 py-4 rounded-xl text-base h-auto shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
