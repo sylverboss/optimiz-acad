@@ -85,64 +85,76 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
 
             const printer = new PdfPrinter(fonts);
 
-            // Styles basés sur le design system - Améliorés pour plus de "peps"
+            // Couleurs de la charte Optimiz Academy
+            const brandBlue = '2563EB';  // Bleu principal du site
+            const brandBlueLight = 'EFF6FF'; // Bleu très clair pour backgrounds
+
+            // Styles basés sur le design system - Charte Optimiz Academy
             const styles: { [name: string]: Style } = {
                 pageTitle: {
                     font: 'Roboto',
                     fontSize: 38,
                     bold: true,
-                    color: '#1a1a1a', // Noir profond pour maximum contraste
+                    color: '1a1a1a', // Noir profond pour maximum contraste
                     alignment: 'center',
-                    margin: [0, 30, 0, 25]
+                    margin: [0, 20, 0, 15]
                 },
                 sectionTitle: {
                     font: 'Roboto',
                     fontSize: 26,
                     bold: true,
-                    color: '#1a1a1a', // Noir profond pour visibilité maximale
-                    margin: [0, 25, 0, 15]
+                    color: brandBlue, // Bleu Optimiz Academy
+                    margin: [0, 15, 0, 12]
                 },
                 subSectionTitle: {
                     font: 'Roboto',
-                    fontSize: 20,
+                    fontSize: 18,
                     bold: true,
-                    color: '#2c3e50', // Gris très foncé pour contraste élevé
-                    margin: [0, 18, 0, 10]
+                    color: '1a1a1a', // Noir pour sous-sections
+                    margin: [0, 12, 0, 8]
                 },
                 body: {
                     font: 'Roboto',
                     fontSize: 11,
-                    lineHeight: 1.8, // Augmenté pour éviter les chevauchements
-                    margin: [0, 0, 0, 12],
-                    color: '#333333'
+                    lineHeight: 1.7,
+                    margin: [0, 0, 0, 10],
+                    color: '333333'
                 },
                 highlight: {
                     font: 'Roboto',
                     fontSize: 12,
                     bold: true,
-                    color: report.design.colors.accent.replace('#', '')
+                    color: brandBlue
                 },
                 quote: {
                     font: 'Roboto',
-                    fontSize: 14,
+                    fontSize: 13,
                     italics: true,
-                    color: '#34495e',
+                    color: '4B5563',
                     alignment: 'center',
-                    margin: [50, 20, 50, 20],
+                    margin: [40, 15, 40, 15],
                     lineHeight: 1.6
                 },
                 cardTitle: {
                     font: 'Roboto',
-                    fontSize: 15,
+                    fontSize: 14,
                     bold: true,
-                    margin: [0, 0, 0, 6],
-                    color: '#1a1a1a'
+                    margin: [0, 0, 0, 5],
+                    color: '1a1a1a'
                 },
                 small: {
                     font: 'Roboto',
                     fontSize: 9,
-                    color: '#666666',
+                    color: '6B7280',
                     lineHeight: 1.4
+                },
+                disclaimer: {
+                    font: 'Roboto',
+                    fontSize: 8,
+                    italics: true,
+                    color: '9CA3AF',
+                    alignment: 'center',
+                    lineHeight: 1.3
                 }
             };
 
@@ -236,8 +248,7 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
 
 function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
     try {
-        const primaryColor = report.design.colors.primary.replace('#', '');
-        const accentColor = report.design.colors.accent.replace('#', '');
+        const brandBlue = '2563EB';
 
         return [
             { text: content.logo || 'Optimiz Academy', style: 'small', alignment: 'center', margin: [0, 100, 0, 30] },
@@ -249,7 +260,7 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
                     y: 0,
                     w: 200,
                     h: 3,
-                    color: '#' + accentColor
+                    color: brandBlue
                 }],
                 margin: [0, 0, 0, 40]
             },
@@ -258,7 +269,7 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
                 font: 'Roboto',
                 fontSize: 42,
                 bold: true,
-                color: '#1a1a1a',
+                color: '1a1a1a',
                 alignment: 'center',
                 margin: [0, 0, 0, 20]
             },
@@ -270,7 +281,7 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
                     y: 0,
                     w: 140,
                     h: 2,
-                    color: '#' + primaryColor
+                    color: brandBlue
                 }],
                 margin: [0, 0, 0, 30]
             },
@@ -279,7 +290,7 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
                 font: 'Roboto',
                 fontSize: 22,
                 italics: true,
-                color: '#' + accentColor,
+                color: brandBlue,
                 alignment: 'center',
                 margin: [0, 0, 0, 60]
             },
@@ -316,7 +327,29 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
                 alignment: 'center',
                 margin: [0, 5, 0, 0],
                 color: '#e74c3c'
-            }] : [])
+            }] : []),
+            // Disclaimer IA
+            {
+                text: '────────',
+                alignment: 'center',
+                color: 'E5E7EB',
+                margin: [0, 40, 0, 15]
+            },
+            {
+                stack: [
+                    {
+                        text: 'Rapport généré automatiquement par Intelligence Artificielle',
+                        style: 'disclaimer',
+                        margin: [0, 0, 0, 8]
+                    },
+                    {
+                        text: 'Ce document a été créé à l\'aide d\'une IA avancée basée sur vos réponses. Bien que nous nous efforcions de fournir des recommandations précises et pertinentes, l\'IA peut parfois commettre des erreurs d\'interprétation. Nous vous recommandons de valider ces informations avec un conseiller en orientation professionnelle pour des décisions importantes concernant votre carrière.',
+                        style: 'disclaimer',
+                        alignment: 'justify',
+                        margin: [60, 0, 60, 0]
+                    }
+                ]
+            }
         ];
     } catch (error) {
         console.error('Error in buildCoverPage:', error);
@@ -512,7 +545,8 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
     });
 
     // Zones de Croissance avec ligne décorative
-    result.push({ text: 'ZONES DE CROISSANCE', style: 'sectionTitle', pageBreak: 'before' });
+    result.push({ text: '', margin: [0, 20, 0, 0] }); // Espacement au lieu d'un saut de page
+    result.push({ text: 'ZONES DE CROISSANCE', style: 'sectionTitle' });
     result.push({
         canvas: [{
             type: 'rect',
@@ -835,7 +869,7 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
     });
 
     // Score de productivité
-    result.push({ text: '', pageBreak: 'before' });
+    result.push({ text: '', margin: [0, 30, 0, 0] }); // Espacement au lieu d'un saut de page
     result.push({ text: 'VOTRE SCORE DE PRODUCTIVITÉ', style: 'sectionTitle' });
     
     result.push({
@@ -936,7 +970,7 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
 
     // Détail de chaque étape
     content.steps.forEach((step: any, index: number) => {
-        if (index > 0 && index % 2 === 0) {
+        if (index > 0 && index % 3 === 0) {
             result.push({ text: '', pageBreak: 'before' });
         }
 
@@ -1041,41 +1075,42 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
                     widths: ['*'],
                     body: [[{
                         stack: [
-                            { text: formation.title, style: 'cardTitle', fontSize: 16, margin: [0, 0, 0, 5] },
-                            { 
-                                text: `⭐ Recommandé à ${formation.recommendationScore}% pour vous`,
-                                style: 'highlight',
-                                margin: [0, 0, 0, 10]
-                            },
+                            { text: formation.title, style: 'cardTitle', fontSize: 16, margin: [0, 0, 0, 8] },
                             {
-                                text: [
-                                    { text: `${formation.price.original}€`, decoration: 'lineThrough', color: '#999999' },
-                                    { text: ` → ${formation.price.discounted}€ `, color: report.design.colors.accent.replace('#', ''), bold: true, fontSize: 14 },
-                                    { text: `(code: ${formation.promoCode})`, fontSize: 9 }
-                                ],
-                                margin: [0, 0, 0, 10]
+                                text: `Recommandé à ${formation.recommendationScore}% pour vous`,
+                                style: 'highlight',
+                                margin: [0, 0, 0, 12]
                             },
-                            { text: formation.description, style: 'body' },
-                            { text: 'Ce que vous obtenez:', bold: true, fontSize: 10, margin: [0, 10, 0, 5] },
+                            { text: formation.description, style: 'body', margin: [0, 0, 0, 10] },
+                            { text: 'Ce que vous obtenez:', bold: true, fontSize: 10, margin: [0, 5, 0, 5] },
                             {
                                 ul: formation.includes,
                                 style: 'body',
-                                margin: [0, 0, 0, 10]
-                            }
+                                margin: [0, 0, 0, 8]
+                            },
+                            ...(formation.promoCode ? [{
+                                text: `Code promo disponible: ${formation.promoCode}`,
+                                fontSize: 10,
+                                color: '2563EB',
+                                bold: true,
+                                margin: [0, 5, 0, 0]
+                            }] : [])
                         ],
                         border: [true, true, true, true],
-                        borderColor: [report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary],
+                        borderColor: ['DBEAFE', 'DBEAFE', 'DBEAFE', 'DBEAFE'],
+                        fillColor: 'F9FAFB',
                         margin: [15, 15, 15, 15]
                     }]]
                 },
-                margin: [0, 0, 0, 20]
+                margin: [0, 0, 0, 15]
             });
         });
     }
 
     // Livres
     if (content.books && Array.isArray(content.books) && content.books.length > 0) {
-        result.push({ text: 'LECTURES RECOMMANDÉES', style: 'sectionTitle', pageBreak: 'before' });
+        result.push({ text: '', margin: [0, 25, 0, 0] }); // Espacement au lieu d'un saut de page
+        result.push({ text: 'LECTURES RECOMMANDÉES', style: 'sectionTitle' });
         result.push({
             canvas: [{
                 type: 'rect',
