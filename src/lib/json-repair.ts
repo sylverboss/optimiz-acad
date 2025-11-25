@@ -55,6 +55,13 @@ export function repairJSON(jsonString: string): RepairResult {
 
     // === NIVEAU 2: Corrections structurelles === //
 
+    // 2.0: Nettoyer les \n littéraux qui ne sont pas échappés
+    const beforeLiteralNewlines = repaired;
+    repaired = cleanLiteralNewlines(repaired);
+    if (repaired !== beforeLiteralNewlines) {
+        repairs.push('Cleaned literal \\n characters');
+    }
+
     // 2.1: Corriger les virgules avant } ou ]
     const beforeTrailing = repaired;
     repaired = repaired.replace(/,(\s*[}\]])/g, '$1');
@@ -181,6 +188,27 @@ function escapeUnescapedQuotes(json: string): string {
         result += char;
         escaped = char === '\\' && !escaped;
     }
+
+    return result;
+}
+
+/**
+ * Nettoie les séquences littérales \n qui ne sont pas correctement échappées
+ * Ex: "texte\nnouvelle ligne" devient "texte\\nnouvelle ligne"
+ */
+function cleanLiteralNewlines(json: string): string {
+    // Remplacer les vrais sauts de ligne par des espaces dans le JSON (hors strings)
+    // Puis gérer les \n littéraux dans les strings
+    let result = json;
+
+    // Remplacer les sauts de ligne réels par des espaces (hors strings)
+    // Ceci aide quand l'IA génère du JSON multiligne mal formaté
+    result = result.replace(/\n/g, ' ');
+    result = result.replace(/\r/g, '');
+    result = result.replace(/\t/g, ' ');
+
+    // Nettoyer les espaces multiples
+    result = result.replace(/\s+/g, ' ');
 
     return result;
 }

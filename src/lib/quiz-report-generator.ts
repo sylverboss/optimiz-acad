@@ -101,7 +101,17 @@ ${resourcesString}
 
 FORMAT TOON (Token-Oriented Object Notation) - COMPACT & STRUCTURÉ:
 
-Réponds UNIQUEMENT en JSON valide (sans markdown):
+⚠️ RÈGLES JSON CRITIQUES (pour éviter les erreurs de parsing):
+1. Réponds UNIQUEMENT en JSON brut valide - PAS de markdown, PAS de commentaires
+2. UTILISE des guillemets doubles " pour TOUTES les chaînes - JAMAIS de guillemets simples '
+3. Les retours à la ligne dans les strings DOIVENT être échappés: "texte\\nnouvelle ligne"
+4. PAS de virgules trailing (avant } ou ])
+5. TOUTES les clés DOIVENT être entre guillemets doubles
+6. Les nombres DOIVENT être sans guillemets: {"score": 95} PAS {"score": "95"}
+7. PAS de caractères de contrôle non échappés (\\n, \\t, \\r uniquement dans strings)
+8. Format compact sur UNE seule ligne si possible pour éviter les erreurs
+
+Réponds UNIQUEMENT en JSON valide:
 
 {
   "m":{"id":"RPT-[YYYYMMDD]-[4CHAR]","at":"[ISO]","u":"${firstName}","v":"2.0"},
