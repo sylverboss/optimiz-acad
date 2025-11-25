@@ -161,11 +161,11 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
             // Construction du document PDF
             const content: Content = [];
 
-            // Parcourir toutes les sections
+            // Parcourir toutes les sections - flux continu sans sauts de page
             report.sections.forEach((section, index) => {
-                // Nouvelle page pour chaque section sauf la première
+                // Ajouter un espacement entre les sections pour un document continu
                 if (index > 0) {
-                    content.push({ text: '', pageBreak: 'before' });
+                    content.push({ text: '', margin: [0, 40, 0, 0] });
                 }
 
                 switch (section.type) {
@@ -701,7 +701,7 @@ function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
     // Catégories de carrières
     (content.categories || []).forEach((category: any, catIndex: number) => {
         if (catIndex > 0) {
-            result.push({ text: '', pageBreak: 'before' });
+            result.push({ text: '', margin: [0, 30, 0, 0] });
         }
         
         result.push({ 
@@ -810,7 +810,7 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
 
     // Phases
     (content.phases || []).forEach((phase: any, index: number) => {
-        if (index > 0) result.push({ text: '', pageBreak: 'before' });
+        if (index > 0) result.push({ text: '', margin: [0, 35, 0, 0] });
         
         const phaseNum = phase.phaseNumber || phase.n || (index + 1);
         
@@ -968,10 +968,11 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
         margin: [0, 0, 0, 30]
     });
 
-    // Détail de chaque étape
+    // Détail de chaque étape - flux continu
     content.steps.forEach((step: any, index: number) => {
+        // Plus de sauts de page, juste de l'espacement
         if (index > 0 && index % 3 === 0) {
-            result.push({ text: '', pageBreak: 'before' });
+            result.push({ text: '', margin: [0, 25, 0, 0] });
         }
 
         const stepNum = step.stepNumber || (index + 1);
@@ -1337,8 +1338,8 @@ function buildConclusionPage(section: any, report: CareerReportTOON): Content[] 
         }
     });
 
-    // Footer
-    result.push({ text: '', pageBreak: 'before' });
+    // Footer - continuer le flux
+    result.push({ text: '', margin: [0, 50, 0, 0] });
     result.push({
         stack: [
             { text: content.footer.contacts, style: 'small', alignment: 'center', margin: [0, 100, 0, 10] },
