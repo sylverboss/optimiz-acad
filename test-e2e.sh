@@ -6,7 +6,7 @@
 # REMPLACEZ par votre e-mail de test pour recevoir le rapport
 TEST_EMAIL="aba@optimiz.co"
 # REMPLACEZ par l'URL de votre application locale en cours d'exécution
-API_URL="http://localhost:9003/api/generate-report"
+API_URL="http://localhost:9003/api/generate-report-api"
 
 # --- Données de Test ---
 # Ce payload JSON simule les réponses du questionnaire en 4 étapes.
