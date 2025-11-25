@@ -262,11 +262,11 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
     try {
         const primaryColor = report.design.colors.primary.replace('#', '');
         const accentColor = report.design.colors.accent.replace('#', '');
-        
+
         return [
             { text: content.logo || 'Optimiz Academy', style: 'small', alignment: 'center', margin: [0, 100, 0, 30] },
-        { 
-            text: content.mainTitle, 
+        {
+            text: content.mainTitle,
             font: 'Montserrat',
             fontSize: 36,
             bold: true,
@@ -274,8 +274,8 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
             alignment: 'center',
             margin: [0, 0, 0, 30]
         },
-        { 
-            text: content.archetype, 
+        {
+            text: content.archetype,
             font: 'Montserrat',
             fontSize: 20,
             italics: true,
@@ -283,25 +283,42 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
             alignment: 'center',
             margin: [0, 0, 0, 40]
         },
-        { 
-            text: content.userName, 
+        {
+            text: content.userName,
             font: 'Montserrat',
             fontSize: 28,
             bold: true,
             alignment: 'center',
             margin: [0, 0, 0, 80]
         },
-        { 
-            text: `Code: ${content.reportCode}`, 
+        {
+            text: `Code: ${content.reportCode}`,
             style: 'small',
             alignment: 'center'
         },
-        ...(content.confidential ? [{ 
-            text: '⚠️ Confidentiel', 
+        ...(content.confidential ? [{
+            text: '⚠️ Confidentiel',
             style: 'small',
             alignment: 'center',
             margin: [0, 5, 0, 0]
-        }] : [])
+        }] : []),
+        {
+            table: {
+                widths: ['*'],
+                body: [[{
+                    text: [
+                        { text: 'ℹ️ À propos de ce rapport\n\n', fontSize: 9, bold: true, color: '#666666' },
+                        { text: 'Ce rapport a été généré automatiquement par intelligence artificielle à partir de vos réponses. Bien que nous nous efforcions d\'assurer la précision et la pertinence des informations, l\'IA peut parfois commettre des erreurs ou des approximations. Nous vous recommandons de considérer ce rapport comme un point de départ pour votre réflexion et de le discuter avec un conseiller pour une approche personnalisée et adaptée à votre situation unique.', fontSize: 8, color: '#666666', lineHeight: 1.4 }
+                    ],
+                    border: [true, true, true, true],
+                    borderColor: ['#CCCCCC', '#CCCCCC', '#CCCCCC', '#CCCCCC'],
+                    fillColor: '#F9F9F9',
+                    margin: [10, 10, 10, 10],
+                    alignment: 'left'
+                }]]
+            },
+            margin: [60, 40, 60, 0]
+        }
     ];
     } catch (error) {
         console.error('Error in buildCoverPage:', error);
@@ -430,7 +447,7 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
     });
 
     // Zones de Croissance
-    result.push({ text: '🌱 ZONES DE CROISSANCE', style: 'sectionTitle', pageBreak: 'before' });
+    result.push({ text: '🌱 ZONES DE CROISSANCE', style: 'sectionTitle' });
     
     (content.growthZones || []).forEach((zone: any) => {
         const impactColor = zone.impact === 'high' ? '#FF4444' : zone.impact === 'medium' ? '#FFB800' : '#4CAF50';
@@ -534,9 +551,6 @@ function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
 
     // Catégories de carrières
     (content.categories || []).forEach((category: any, catIndex: number) => {
-        if (catIndex > 0) {
-            result.push({ text: '', pageBreak: 'before' });
-        }
         
         result.push({ 
             text: category.categoryName.toUpperCase(), 
@@ -630,7 +644,6 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
 
     // Phases
     (content.phases || []).forEach((phase: any, index: number) => {
-        if (index > 0) result.push({ text: '', pageBreak: 'before' });
         
         const phaseNum = phase.phaseNumber || phase.n || (index + 1);
         
@@ -689,8 +702,7 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
     });
 
     // Score de productivité
-    result.push({ text: '', pageBreak: 'before' });
-    result.push({ text: 'VOTRE SCORE DE PRODUCTIVITÉ', style: 'sectionTitle' });
+    result.push({ text: 'VOTRE SCORE DE PRODUCTIVITÉ', style: 'sectionTitle', margin: [0, 30, 0, 10] });
     
     result.push({
         table: {
@@ -776,9 +788,6 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
 
     // Détail de chaque étape
     content.steps.forEach((step: any, index: number) => {
-        if (index > 0 && index % 2 === 0) {
-            result.push({ text: '', pageBreak: 'before' });
-        }
 
         const stepNum = step.stepNumber || (index + 1);
 
@@ -857,20 +866,12 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
                     body: [[{
                         stack: [
                             { text: formation.title, style: 'cardTitle', fontSize: 16, margin: [0, 0, 0, 5] },
-                            { 
+                            {
                                 text: `⭐ Recommandé à ${formation.recommendationScore}% pour vous`,
                                 style: 'highlight',
                                 margin: [0, 0, 0, 10]
                             },
-                            {
-                                text: [
-                                    { text: `${formation.price.original}€`, decoration: 'lineThrough', color: '#999999' },
-                                    { text: ` → ${formation.price.discounted}€ `, color: report.design.colors.accent.replace('#', ''), bold: true, fontSize: 14 },
-                                    { text: `(code: ${formation.promoCode})`, fontSize: 9 }
-                                ],
-                                margin: [0, 0, 0, 10]
-                            },
-                            { text: formation.description, style: 'body' },
+                            { text: formation.description, style: 'body', margin: [0, 0, 0, 10] },
                             { text: 'Ce que vous obtenez:', bold: true, fontSize: 10, margin: [0, 10, 0, 5] },
                             {
                                 ul: formation.includes,
@@ -890,7 +891,7 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
 
     // Livres
     if (content.books && Array.isArray(content.books) && content.books.length > 0) {
-        result.push({ text: '📖 LECTURES RECOMMANDÉES', style: 'sectionTitle', pageBreak: 'before' });
+        result.push({ text: '📖 LECTURES RECOMMANDÉES', style: 'sectionTitle', margin: [0, 30, 0, 10] });
         
         content.books.forEach((book: any) => {
             result.push({
@@ -906,28 +907,13 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
     // Outils
     if (content.tools && Array.isArray(content.tools) && content.tools.length > 0) {
         result.push({ text: '🔧 OUTILS RECOMMANDÉS', style: 'sectionTitle' });
-        
+
         content.tools.forEach((tool: any) => {
             result.push({
-                table: {
-                    widths: ['*', 80],
-                    body: [[
-                        {
-                            stack: [
-                                { text: tool.title, style: 'cardTitle' },
-                                { text: tool.description, style: 'small', margin: [0, 3, 0, 0] }
-                            ],
-                            border: [false, false, false, false]
-                        },
-                        {
-                            text: tool.price,
-                            style: 'highlight',
-                            alignment: 'right',
-                            border: [false, false, false, false]
-                        }
-                    ]]
-                },
-                layout: 'noBorders',
+                stack: [
+                    { text: tool.title, style: 'cardTitle', margin: [0, 0, 0, 3] },
+                    { text: tool.description, style: 'small' }
+                ],
                 margin: [0, 0, 0, 15]
             });
         });
