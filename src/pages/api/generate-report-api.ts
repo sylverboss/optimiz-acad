@@ -22,50 +22,24 @@ const zeptoClient = new SendMailClient({
 
 // --- PDF Generation from JSON TOON --- //
 
-// Helper function: Remove emojis and replace with text equivalents
+// Helper function: Remove emojis completely (no brackets)
 const stripEmojis = (text: string): string => {
     if (!text) return '';
-    
-    const emojiMap: { [key: string]: string } = {
-        '🎯': '[>]',
-        '💡': '[*]',
-        '🚀': '[>>]',
-        '⚡': '[!]',
-        '📋': '[-]',
-        '📈': '[+]',
-        '🌱': '[~]',
-        '📍': '[o]',
-        '🏆': '[#1]',
-        '🥇': '[#1]',
-        '🥈': '[#2]',
-        '🥉': '[#3]',
-        '💰': '[$]',
-        '📊': '[=]',
-        '🎓': '[^]',
-        '✓': '[v]',
-        '!': '[!]',
-        '☐': '[ ]',
-        '☑': '[x]',
-        '⏱️': '[t]',
-        '📎': '[@]',
-        '📚': '[B]',
-        '📖': '[b]',
-        '🔧': '[T]',
-        '🎁': '[G]',
-        '⚠️': '[!]',
-        '🧹': '[C]',
-        '⚙️': '[S]',
-        '🚀': '[R]'
-    };
-    
+
     let result = text;
-    for (const [emoji, replacement] of Object.entries(emojiMap)) {
-        result = result.replace(new RegExp(emoji, 'g'), replacement);
-    }
-    
-    // Remove any remaining emojis (fallback)
-    result = result.replace(/[\u{1F300}-\u{1F9FF}]/gu, '[?]');
-    
+
+    // Remove all emojis completely (replace with empty string)
+    result = result.replace(/[\u{1F300}-\u{1F9FF}]/gu, '');
+    result = result.replace(/[\u{2600}-\u{26FF}]/gu, '');
+    result = result.replace(/[\u{2700}-\u{27BF}]/gu, '');
+
+    // Remove any remaining bracket notations if they exist
+    result = result.replace(/\[\?\]/g, '');
+    result = result.replace(/\[.*?\]/g, '');
+
+    // Clean up multiple spaces
+    result = result.replace(/\s+/g, ' ').trim();
+
     return result;
 };
 
@@ -97,77 +71,78 @@ const processText = (content: any): any => {
 const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
     return new Promise((resolve, reject) => {
         try {
+            const path = require('path');
+
+            // Use Roboto fonts for a modern, clean look
             const fonts = {
-                Montserrat: {
-                    normal: 'Helvetica-Bold',
-                    bold: 'Helvetica-Bold',
-                    italics: 'Helvetica-Oblique',
-                    bolditalics: 'Helvetica-BoldOblique'
-                },
-                OpenSans: {
-                    normal: 'Helvetica',
-                    bold: 'Helvetica-Bold',
-                    italics: 'Helvetica-Oblique',
-                    bolditalics: 'Helvetica-BoldOblique'
+                Roboto: {
+                    normal: path.join(process.cwd(), 'public', 'fonts', 'Roboto-Regular.ttf'),
+                    bold: path.join(process.cwd(), 'public', 'fonts', 'Roboto-Bold.ttf'),
+                    italics: path.join(process.cwd(), 'public', 'fonts', 'Roboto-Italic.ttf'),
+                    bolditalics: path.join(process.cwd(), 'public', 'fonts', 'Roboto-BoldItalic.ttf')
                 }
             };
 
             const printer = new PdfPrinter(fonts);
 
-            // Styles basés sur le design system
+            // Styles basés sur le design system - Améliorés pour plus de "peps"
             const styles: { [name: string]: Style } = {
                 pageTitle: {
-                    font: 'Montserrat',
-                    fontSize: 32,
+                    font: 'Roboto',
+                    fontSize: 38,
                     bold: true,
-                    color: report.design.colors.primary.replace('#', ''),
+                    color: '#1a1a1a', // Noir profond pour maximum contraste
                     alignment: 'center',
-                    margin: [0, 20, 0, 20]
+                    margin: [0, 30, 0, 25]
                 },
                 sectionTitle: {
-                    font: 'Montserrat',
-                    fontSize: 24,
+                    font: 'Roboto',
+                    fontSize: 26,
                     bold: true,
-                    color: report.design.colors.primary.replace('#', ''),
-                    margin: [0, 20, 0, 10]
+                    color: '#1a1a1a', // Noir profond pour visibilité maximale
+                    margin: [0, 25, 0, 15]
                 },
                 subSectionTitle: {
-                    font: 'Montserrat',
-                    fontSize: 18,
+                    font: 'Roboto',
+                    fontSize: 20,
                     bold: true,
-                    color: report.design.colors.secondary.replace('#', ''),
-                    margin: [0, 15, 0, 8]
+                    color: '#2c3e50', // Gris très foncé pour contraste élevé
+                    margin: [0, 18, 0, 10]
                 },
                 body: {
-                    font: 'OpenSans',
+                    font: 'Roboto',
                     fontSize: 11,
-                    lineHeight: 1.6,
-                    margin: [0, 0, 0, 10]
+                    lineHeight: 1.8, // Augmenté pour éviter les chevauchements
+                    margin: [0, 0, 0, 12],
+                    color: '#333333'
                 },
                 highlight: {
-                    font: 'OpenSans',
-                    fontSize: 11,
+                    font: 'Roboto',
+                    fontSize: 12,
                     bold: true,
                     color: report.design.colors.accent.replace('#', '')
                 },
                 quote: {
-                    font: 'OpenSans',
-                    fontSize: 13,
+                    font: 'Roboto',
+                    fontSize: 14,
                     italics: true,
-                    color: report.design.colors.secondary.replace('#', ''),
+                    color: '#34495e',
                     alignment: 'center',
-                    margin: [40, 15, 40, 15]
+                    margin: [50, 20, 50, 20],
+                    lineHeight: 1.6
                 },
                 cardTitle: {
-                    font: 'Montserrat',
-                    fontSize: 14,
+                    font: 'Roboto',
+                    fontSize: 15,
                     bold: true,
-                    margin: [0, 0, 0, 5]
+                    margin: [0, 0, 0, 6],
+                    color: '#1a1a1a'
                 },
                 small: {
-                    font: 'OpenSans',
+                    font: 'Roboto',
                     fontSize: 9,
-                    color: '#666666'
+                    color: '#666666',
+                    lineHeight: 1.4
                 }
             };
 
@@ -219,16 +194,17 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
                 content: processedContent,  // Utiliser le content nettoyé ET sans emojis
                 styles,
                 defaultStyle: {
-                    font: 'OpenSans',
-                    fontSize: 11
+                    font: 'Roboto',
+                    fontSize: 11,
+                    lineHeight: 1.8
                 },
-                pageMargins: [40, 60, 40, 60],
+                pageMargins: [50, 70, 50, 70], // Marges plus grandes pour plus de respiration
                 footer: (currentPage, pageCount) => ({
                     text: `Page ${currentPage} / ${pageCount}`,
                     alignment: 'center',
                     fontSize: 9,
                     color: '#999999',
-                    margin: [0, 20, 0, 0]
+                    margin: [0, 25, 0, 0]
                 })
             };
 
@@ -262,47 +238,86 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
     try {
         const primaryColor = report.design.colors.primary.replace('#', '');
         const accentColor = report.design.colors.accent.replace('#', '');
-        
+
         return [
             { text: content.logo || 'Optimiz Academy', style: 'small', alignment: 'center', margin: [0, 100, 0, 30] },
-        { 
-            text: content.mainTitle, 
-            font: 'Montserrat',
-            fontSize: 36,
-            bold: true,
-            color: primaryColor,
-            alignment: 'center',
-            margin: [0, 0, 0, 30]
-        },
-        { 
-            text: content.archetype, 
-            font: 'Montserrat',
-            fontSize: 20,
-            italics: true,
-            color: accentColor,
-            alignment: 'center',
-            margin: [0, 0, 0, 40]
-        },
-        { 
-            text: content.userName, 
-            font: 'Montserrat',
-            fontSize: 28,
-            bold: true,
-            alignment: 'center',
-            margin: [0, 0, 0, 80]
-        },
-        { 
-            text: `Code: ${content.reportCode}`, 
-            style: 'small',
-            alignment: 'center'
-        },
-        ...(content.confidential ? [{ 
-            text: '⚠️ Confidentiel', 
-            style: 'small',
-            alignment: 'center',
-            margin: [0, 5, 0, 0]
-        }] : [])
-    ];
+            // Ligne décorative du haut
+            {
+                canvas: [{
+                    type: 'rect',
+                    x: 150,
+                    y: 0,
+                    w: 200,
+                    h: 3,
+                    color: '#' + accentColor
+                }],
+                margin: [0, 0, 0, 40]
+            },
+            {
+                text: content.mainTitle,
+                font: 'Roboto',
+                fontSize: 42,
+                bold: true,
+                color: '#1a1a1a',
+                alignment: 'center',
+                margin: [0, 0, 0, 20]
+            },
+            // Ligne décorative sous le titre
+            {
+                canvas: [{
+                    type: 'rect',
+                    x: 180,
+                    y: 0,
+                    w: 140,
+                    h: 2,
+                    color: '#' + primaryColor
+                }],
+                margin: [0, 0, 0, 30]
+            },
+            {
+                text: content.archetype,
+                font: 'Roboto',
+                fontSize: 22,
+                italics: true,
+                color: '#' + accentColor,
+                alignment: 'center',
+                margin: [0, 0, 0, 60]
+            },
+            // Box pour le nom d'utilisateur
+            {
+                table: {
+                    widths: ['*'],
+                    body: [[{
+                        text: content.userName,
+                        font: 'Roboto',
+                        fontSize: 30,
+                        bold: true,
+                        alignment: 'center',
+                        color: '#1a1a1a',
+                        border: [false, false, false, false],
+                        margin: [0, 15, 0, 15]
+                    }]]
+                },
+                layout: {
+                    fillColor: report.design.colors.background,
+                    paddingTop: () => 15,
+                    paddingBottom: () => 15
+                },
+                margin: [80, 0, 80, 80]
+            },
+            {
+                text: `Code: ${content.reportCode}`,
+                style: 'small',
+                alignment: 'center'
+            },
+            ...(content.confidential ? [{
+                text: 'Confidentiel',
+                style: 'small',
+                alignment: 'center',
+                margin: [0, 5, 0, 0],
+                color: '#e74c3c'
+            }] : [])
+        ];
     } catch (error) {
         console.error('Error in buildCoverPage:', error);
         return [{ text: 'Cover Page Error', style: 'body' }];
@@ -312,54 +327,79 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
 function buildIntroPage(section: any, report: CareerReportTOON): Content[] {
     try {
         const content = section.content;
-        
+        const accentColor = report.design.colors.accent.replace('#', '');
+
         return [
             { text: section.title || 'Introduction', style: 'pageTitle' },
-            { text: content.msg || content.welcomeMessage || '', style: 'body', margin: [0, 0, 0, 20] },
+            // Ligne décorative sous le titre
+            {
+                canvas: [{
+                    type: 'rect',
+                    x: 150,
+                    y: 0,
+                    w: 200,
+                    h: 3,
+                    color: '#' + accentColor
+                }],
+                margin: [0, 0, 0, 30]
+            },
+            { text: content.msg || content.welcomeMessage || '', style: 'body', margin: [0, 0, 0, 30] },
+            // Grille de métriques avec design amélioré
             {
                 table: {
                     widths: ['*', '*'],
                     body: [
                         [
-                            { 
-                                text: [
-                                    { text: '[ARCHETYPE] Archétype\n', style: 'small' },
-                                    { text: content.keyMetrics?.archetype || content.km?.arch || 'N/A', style: 'cardTitle' }
+                            {
+                                stack: [
+                                    { text: 'Archétype', style: 'small', color: '#999999', margin: [0, 0, 0, 8] },
+                                    { text: content.keyMetrics?.archetype || content.km?.arch || 'N/A', style: 'cardTitle', fontSize: 16 }
                                 ],
-                                border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                border: [true, true, true, true],
+                                borderColor: ['#e0e0e0', '#e0e0e0', '#e0e0e0', '#e0e0e0'],
+                                fillColor: '#fafafa',
+                                margin: [15, 15, 15, 15]
                             },
-                            { 
-                                text: [
-                                    { text: '💡 Super-pouvoirs\n', style: 'small' },
-                                    { text: `${content.keyMetrics?.superPowers || content.km?.sp || 4} identifiés`, style: 'cardTitle' }
+                            {
+                                stack: [
+                                    { text: 'Super-pouvoirs', style: 'small', color: '#999999', margin: [0, 0, 0, 8] },
+                                    { text: `${content.keyMetrics?.superPowers || content.km?.sp || 4} identifiés`, style: 'cardTitle', fontSize: 16 }
                                 ],
-                                border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                border: [true, true, true, true],
+                                borderColor: ['#e0e0e0', '#e0e0e0', '#e0e0e0', '#e0e0e0'],
+                                fillColor: '#fafafa',
+                                margin: [15, 15, 15, 15]
                             }
                         ],
                         [
-                            { 
-                                text: [
-                                    { text: '🚀 Pistes carrière\n', style: 'small' },
-                                    { text: `${content.keyMetrics?.careerTracks || content.km?.ct || 15}+`, style: 'cardTitle' }
+                            {
+                                stack: [
+                                    { text: 'Pistes carrière', style: 'small', color: '#999999', margin: [0, 0, 0, 8] },
+                                    { text: `${content.keyMetrics?.careerTracks || content.km?.ct || 15}+`, style: 'cardTitle', fontSize: 16 }
                                 ],
-                                border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                border: [true, true, true, true],
+                                borderColor: ['#e0e0e0', '#e0e0e0', '#e0e0e0', '#e0e0e0'],
+                                fillColor: '#fafafa',
+                                margin: [15, 15, 15, 15]
                             },
-                            { 
-                                text: [
-                                    { text: '⚡ Score d\'autonomie\n', style: 'small' },
-                                    { text: `${content.keyMetrics?.autonomyScore || content.km?.as || 90}/100`, style: 'cardTitle' }
+                            {
+                                stack: [
+                                    { text: 'Score d\'autonomie', style: 'small', color: '#999999', margin: [0, 0, 0, 8] },
+                                    { text: `${content.keyMetrics?.autonomyScore || content.km?.as || 90}/100`, style: 'cardTitle', fontSize: 16, color: '#' + accentColor }
                                 ],
-                                border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                border: [true, true, true, true],
+                                borderColor: ['#e0e0e0', '#e0e0e0', '#e0e0e0', '#e0e0e0'],
+                                fillColor: '#fafafa',
+                                margin: [15, 15, 15, 15]
                             }
                         ]
                     ]
                 },
                 layout: {
-                    fillColor: report.design.colors.background
+                    hLineWidth: () => 1,
+                    vLineWidth: () => 1,
+                    hLineColor: () => '#e0e0e0',
+                    vLineColor: () => '#e0e0e0'
                 }
             }
         ];
@@ -372,28 +412,70 @@ function buildIntroPage(section: any, report: CareerReportTOON): Content[] {
 function buildPersonalityPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const accentColor = report.design.colors.accent.replace('#', '');
 
     result.push({ text: section.title, style: 'pageTitle' });
-    
-    // Archétype
-    result.push({ 
-        text: content.archetype.name, 
-        font: 'Montserrat',
-        fontSize: 20,
-        bold: true,
-        color: report.design.colors.secondary.replace('#', ''),
-        alignment: 'center',
-        margin: [0, 0, 0, 10]
-    });
-    result.push({ 
-        text: content.archetype.description, 
-        style: 'body',
-        alignment: 'center',
-        margin: [40, 0, 40, 20]
+
+    // Ligne décorative sous le titre
+    result.push({
+        canvas: [{
+            type: 'rect',
+            x: 150,
+            y: 0,
+            w: 200,
+            h: 3,
+            color: '#' + accentColor
+        }],
+        margin: [0, 0, 0, 30]
     });
 
-    // Super-Pouvoirs
-    result.push({ text: '⚡ VOS SUPER-POUVOIRS', style: 'sectionTitle' });
+    // Archétype dans une boîte attrayante
+    result.push({
+        table: {
+            widths: ['*'],
+            body: [[{
+                stack: [
+                    {
+                        text: content.archetype.name,
+                        font: 'Roboto',
+                        fontSize: 24,
+                        bold: true,
+                        color: '#1a1a1a',
+                        alignment: 'center',
+                        margin: [0, 0, 0, 15]
+                    },
+                    {
+                        text: content.archetype.description,
+                        style: 'body',
+                        alignment: 'center',
+                        margin: [20, 0, 20, 0]
+                    }
+                ],
+                border: [false, false, false, false],
+                margin: [20, 20, 20, 20]
+            }]]
+        },
+        layout: {
+            fillColor: '#f8f9fa',
+            paddingTop: () => 20,
+            paddingBottom: () => 20
+        },
+        margin: [0, 0, 0, 40]
+    });
+
+    // Super-Pouvoirs avec ligne décorative
+    result.push({ text: 'VOS SUPER-POUVOIRS', style: 'sectionTitle' });
+    result.push({
+        canvas: [{
+            type: 'rect',
+            x: 0,
+            y: 0,
+            w: 100,
+            h: 3,
+            color: '#' + accentColor
+        }],
+        margin: [0, 0, 0, 20]
+    });
     
     (content.superPowers || []).forEach((power: any) => {
         result.push({
@@ -429,8 +511,19 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
         });
     });
 
-    // Zones de Croissance
-    result.push({ text: '🌱 ZONES DE CROISSANCE', style: 'sectionTitle', pageBreak: 'before' });
+    // Zones de Croissance avec ligne décorative
+    result.push({ text: 'ZONES DE CROISSANCE', style: 'sectionTitle', pageBreak: 'before' });
+    result.push({
+        canvas: [{
+            type: 'rect',
+            x: 0,
+            y: 0,
+            w: 100,
+            h: 3,
+            color: '#' + accentColor
+        }],
+        margin: [0, 0, 0, 20]
+    });
     
     (content.growthZones || []).forEach((zone: any) => {
         const impactColor = zone.impact === 'high' ? '#FF4444' : zone.impact === 'medium' ? '#FFB800' : '#4CAF50';
@@ -492,41 +585,80 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
 function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const accentColor = report.design.colors.accent.replace('#', '');
 
     result.push({ text: section.title, style: 'pageTitle' });
 
+    // Ligne décorative sous le titre
+    result.push({
+        canvas: [{
+            type: 'rect',
+            x: 150,
+            y: 0,
+            w: 200,
+            h: 3,
+            color: '#' + accentColor
+        }],
+        margin: [0, 0, 0, 30]
+    });
+
     // Top 3 Matches
     if (content.topMatches && content.topMatches.length > 0) {
-        result.push({ text: '🏆 VOS 3 MEILLEURS MATCHS', style: 'sectionTitle' });
+        result.push({ text: 'VOS 3 MEILLEURS MATCHS', style: 'sectionTitle' });
+        result.push({
+            canvas: [{
+                type: 'rect',
+                x: 0,
+                y: 0,
+                w: 100,
+                h: 3,
+                color: '#' + accentColor
+            }],
+            margin: [0, 0, 0, 20]
+        });
         
         const topMatchesTable = {
             table: {
-                widths: [30, '*', 60],
+                widths: [40, '*', 70],
                 body: content.topMatches.map((match: any) => [
-                    { 
-                        text: match.rank === 1 ? '🥇' : match.rank === 2 ? '🥈' : '🥉',
+                    {
+                        text: `#${match.rank}`,
                         alignment: 'center',
-                        border: [false, false, false, false]
+                        bold: true,
+                        fontSize: 16,
+                        color: match.rank === 1 ? '#FFD700' : match.rank === 2 ? '#C0C0C0' : '#CD7F32',
+                        border: [false, false, false, false],
+                        fillColor: match.rank === 1 ? '#FFF9E6' : match.rank === 2 ? '#F5F5F5' : '#FFF0E6',
+                        margin: [5, 10, 5, 10]
                     },
-                    { 
+                    {
                         text: match.title || 'Poste',
                         style: 'cardTitle',
-                        border: [false, false, false, false]
+                        fontSize: 15,
+                        border: [false, false, false, false],
+                        fillColor: '#fafafa',
+                        margin: [10, 10, 10, 10]
                     },
-                    { 
+                    {
                         text: `${match.matchScore || 95}%`,
                         style: 'highlight',
+                        fontSize: 14,
                         alignment: 'right',
-                        border: [false, false, false, false]
+                        border: [false, false, false, false],
+                        fillColor: '#fafafa',
+                        margin: [10, 10, 10, 10]
                     }
                 ])
             },
             layout: {
-                fillColor: report.design.colors.background,
-                paddingTop: () => 8,
-                paddingBottom: () => 8
+                hLineWidth: () => 1,
+                vLineWidth: () => 1,
+                hLineColor: () => '#e0e0e0',
+                vLineColor: () => '#e0e0e0',
+                paddingTop: () => 0,
+                paddingBottom: () => 0
             },
-            margin: [0, 0, 0, 20]
+            margin: [0, 0, 0, 30]
         };
         
         result.push(topMatchesTable);
@@ -613,8 +745,22 @@ function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
 function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const accentColor = report.design.colors.accent.replace('#', '');
 
     result.push({ text: section.title, style: 'pageTitle' });
+
+    // Ligne décorative sous le titre
+    result.push({
+        canvas: [{
+            type: 'rect',
+            x: 150,
+            y: 0,
+            w: 200,
+            h: 3,
+            color: '#' + accentColor
+        }],
+        margin: [0, 0, 0, 30]
+    });
 
     // Timeline
     result.push({
@@ -749,8 +895,22 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
 function buildActionPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const accentColor = report.design.colors.accent.replace('#', '');
 
     result.push({ text: section.title, style: 'pageTitle' });
+
+    // Ligne décorative sous le titre
+    result.push({
+        canvas: [{
+            type: 'rect',
+            x: 150,
+            y: 0,
+            w: 200,
+            h: 3,
+            color: '#' + accentColor
+        }],
+        margin: [0, 0, 0, 30]
+    });
 
     // Timeline des étapes
     result.push({
@@ -843,12 +1003,37 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
 function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const accentColor = report.design.colors.accent.replace('#', '');
 
     result.push({ text: section.title, style: 'pageTitle' });
 
+    // Ligne décorative sous le titre
+    result.push({
+        canvas: [{
+            type: 'rect',
+            x: 150,
+            y: 0,
+            w: 200,
+            h: 3,
+            color: '#' + accentColor
+        }],
+        margin: [0, 0, 0, 30]
+    });
+
     // Formations
     if (content.formations && Array.isArray(content.formations) && content.formations.length > 0) {
-        result.push({ text: '📚 FORMATIONS OPTIMIZ ACADEMY', style: 'sectionTitle' });
+        result.push({ text: 'FORMATIONS OPTIMIZ ACADEMY', style: 'sectionTitle' });
+        result.push({
+            canvas: [{
+                type: 'rect',
+                x: 0,
+                y: 0,
+                w: 100,
+                h: 3,
+                color: '#' + accentColor
+            }],
+            margin: [0, 0, 0, 20]
+        });
         
         content.formations.forEach((formation: any) => {
             result.push({
@@ -890,7 +1075,18 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
 
     // Livres
     if (content.books && Array.isArray(content.books) && content.books.length > 0) {
-        result.push({ text: '📖 LECTURES RECOMMANDÉES', style: 'sectionTitle', pageBreak: 'before' });
+        result.push({ text: 'LECTURES RECOMMANDÉES', style: 'sectionTitle', pageBreak: 'before' });
+        result.push({
+            canvas: [{
+                type: 'rect',
+                x: 0,
+                y: 0,
+                w: 100,
+                h: 3,
+                color: '#' + accentColor
+            }],
+            margin: [0, 0, 0, 20]
+        });
         
         content.books.forEach((book: any) => {
             result.push({
@@ -905,7 +1101,18 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
 
     // Outils
     if (content.tools && Array.isArray(content.tools) && content.tools.length > 0) {
-        result.push({ text: '🔧 OUTILS RECOMMANDÉS', style: 'sectionTitle' });
+        result.push({ text: 'OUTILS RECOMMANDÉS', style: 'sectionTitle' });
+        result.push({
+            canvas: [{
+                type: 'rect',
+                x: 0,
+                y: 0,
+                w: 100,
+                h: 3,
+                color: '#' + accentColor
+            }],
+            margin: [0, 0, 0, 20]
+        });
         
         content.tools.forEach((tool: any) => {
             result.push({
@@ -966,15 +1173,29 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
 function buildConclusionPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const accentColor = report.design.colors.accent.replace('#', '');
 
-    result.push({ 
+    result.push({
         text: section.title,
-        font: 'Montserrat',
-        fontSize: 28,
+        font: 'Roboto',
+        fontSize: 34,
         bold: true,
-        color: report.design.colors.primary.replace('#', ''),
+        color: '#1a1a1a',
         alignment: 'center',
-        margin: [0, 80, 0, 40]
+        margin: [0, 80, 0, 30]
+    });
+
+    // Ligne décorative sous le titre
+    result.push({
+        canvas: [{
+            type: 'rect',
+            x: 150,
+            y: 0,
+            w: 200,
+            h: 3,
+            color: '#' + accentColor
+        }],
+        margin: [0, 0, 0, 40]
     });
 
     result.push({
@@ -993,43 +1214,91 @@ function buildConclusionPage(section: any, report: CareerReportTOON): Content[] 
 
     result.push({ text: content.personalMessage, style: 'body', margin: [40, 0, 40, 40] });
 
-    // Bonus
+    // Bonus - Design amélioré
     result.push({
         table: {
             widths: ['*'],
             body: [[{
                 stack: [
-                    { text: '🎁 VOTRE BONUS EXCLUSIF', style: 'sectionTitle', alignment: 'center', margin: [0, 0, 0, 10] },
-                    { text: content.bonus.title, fontSize: 16, bold: true, alignment: 'center', margin: [0, 0, 0, 5] },
-                    { text: `Valeur: ${content.bonus.value}`, style: 'highlight', fontSize: 14, alignment: 'center', margin: [0, 0, 0, 15] },
+                    {
+                        text: 'VOTRE BONUS EXCLUSIF',
+                        font: 'Roboto',
+                        fontSize: 22,
+                        bold: true,
+                        alignment: 'center',
+                        color: '#1a1a1a',
+                        margin: [0, 0, 0, 15]
+                    },
+                    // Ligne décorative
+                    {
+                        canvas: [{
+                            type: 'rect',
+                            x: 150,
+                            y: 0,
+                            w: 100,
+                            h: 2,
+                            color: '#' + accentColor
+                        }],
+                        margin: [0, 0, 0, 20]
+                    },
+                    {
+                        text: content.bonus.title,
+                        fontSize: 18,
+                        bold: true,
+                        alignment: 'center',
+                        margin: [0, 0, 0, 10]
+                    },
+                    {
+                        text: `Valeur: ${content.bonus.value}`,
+                        style: 'highlight',
+                        fontSize: 16,
+                        alignment: 'center',
+                        margin: [0, 0, 0, 20]
+                    },
                     {
                         ul: content.bonus.includes,
                         style: 'body',
-                        margin: [0, 0, 0, 15]
+                        margin: [20, 0, 20, 20]
                     },
+                    // Bouton CTA plus visible
                     {
-                        text: content.bonus.ctaText.toUpperCase(),
-                        font: 'Montserrat',
-                        fontSize: 14,
-                        bold: true,
-                        color: '#FFFFFF',
-                        fillColor: report.design.colors.secondary,
-                        alignment: 'center',
-                        margin: [60, 10, 60, 10]
+                        table: {
+                            widths: ['*'],
+                            body: [[{
+                                text: content.bonus.ctaText.toUpperCase(),
+                                font: 'Roboto',
+                                fontSize: 15,
+                                bold: true,
+                                color: '#FFFFFF',
+                                alignment: 'center',
+                                border: [false, false, false, false],
+                                margin: [20, 15, 20, 15]
+                            }]]
+                        },
+                        layout: {
+                            fillColor: report.design.colors.secondary,
+                            paddingTop: () => 15,
+                            paddingBottom: () => 15
+                        },
+                        margin: [80, 0, 80, 15]
                     },
                     {
                         text: content.bonus.ctaUrl,
                         fontSize: 9,
                         alignment: 'center',
                         link: content.bonus.ctaUrl,
-                        color: report.design.colors.secondary.replace('#', '')
+                        color: '#666666',
+                        decoration: 'underline'
                     }
                 ],
                 border: [true, true, true, true],
-                borderColor: [report.design.colors.accent, report.design.colors.accent, report.design.colors.accent, report.design.colors.accent],
-                fillColor: report.design.colors.background,
-                margin: [20, 20, 20, 20]
+                borderColor: ['#' + accentColor, '#' + accentColor, '#' + accentColor, '#' + accentColor],
+                fillColor: '#fafafa',
+                margin: [25, 25, 25, 25]
             }]]
+        },
+        layout: {
+            lineWidth: () => 2
         }
     });
 
