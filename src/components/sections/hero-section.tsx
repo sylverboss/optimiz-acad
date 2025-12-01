@@ -58,7 +58,7 @@ export default function HeroSection() {
             width={width}
             height={height}
             recycle={false}
-            numberOfPieces={120}
+            numberOfPieces={90}
             confettiSource={{
               x: confettiOrigin.x,
               y: confettiOrigin.y,

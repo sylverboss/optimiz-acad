@@ -5,6 +5,8 @@ import PdfPrinter from 'pdfmake';
 import { TDocumentDefinitions, Content, Style } from 'pdfmake/interfaces';
 import { SendMailClient } from 'zeptomail';
 
+import { parseAndRepairJSON, RepairResult, repairJSON } from '@/lib/json-repair';
+
 // --- Environment Variables --- //
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const OPENROUTER_MODEL_ID = process.env.OPENROUTER_MODEL_ID || 'anthropic/claude-sonnet-4-20250514';
@@ -19,6 +21,79 @@ const zeptoClient = new SendMailClient({
 });
 
 // --- PDF Generation from JSON TOON --- //
+
+// Helper function: Remove emojis and replace with text equivalents
+const stripEmojis = (text: string): string => {
+    if (!text) return '';
+    
+    const emojiMap: { [key: string]: string } = {
+        '🎯': '[>]',
+        '💡': '[*]',
+        '🚀': '[>>]',
+        '⚡': '[!]',
+        '📋': '[-]',
+        '📈': '[+]',
+        '🌱': '[~]',
+        '📍': '[o]',
+        '🏆': '[#1]',
+        '🥇': '[#1]',
+        '🥈': '[#2]',
+        '🥉': '[#3]',
+        '💰': '[$]',
+        '📊': '[=]',
+        '🎓': '[^]',
+        '✓': '[v]',
+        '!': '[!]',
+        '☐': '[ ]',
+        '☑': '[x]',
+        '⏱️': '[t]',
+        '📎': '[@]',
+        '📚': '[B]',
+        '📖': '[b]',
+        '🔧': '[T]',
+        '🎁': '[G]',
+        '⚠️': '[!]',
+        '🧹': '[C]',
+        '⚙️': '[S]',
+        '🚀': '[R]'
+    };
+    
+    let result = text;
+    for (const [emoji, replacement] of Object.entries(emojiMap)) {
+        result = result.replace(new RegExp(emoji, 'g'), replacement);
+    }
+    
+    // Remove any remaining emojis (fallback)
+    result = result.replace(/[\u{1F300}-\u{1F9FF}]/gu, '[?]');
+    
+    return result;
+};
+
+// Helper function: Process text content to handle emojis
+const processText = (content: any): any => {
+    if (typeof content === 'string') {
+        return stripEmojis(content);
+    }
+    
+    if (Array.isArray(content)) {
+        return content.map(processText);
+    }
+    
+    if (content && typeof content === 'object') {
+        if (content.text) {
+            return { ...content, text: processText(content.text) };
+        }
+        
+        const processed: any = {};
+        for (const [key, value] of Object.entries(content)) {
+            processed[key] = processText(value);
+        }
+        return processed;
+    }
+    
+    return content;
+};
+
 const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
     return new Promise((resolve, reject) => {
         try {
@@ -136,9 +211,12 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
 
             // CRITICAL: Filtrer tous les éléments null/undefined
             const cleanContent = content.filter(item => item !== null && item !== undefined);
+            
+            // CRITICAL: Nettoyer tous les emojis du contenu
+            const processedContent = processText(cleanContent);
 
             const docDefinition: TDocumentDefinitions = {
-                content: cleanContent,  // Utiliser le content nettoyé
+                content: processedContent,  // Utiliser le content nettoyé ET sans emojis
                 styles,
                 defaultStyle: {
                     font: 'OpenSans',
@@ -245,7 +323,7 @@ function buildIntroPage(section: any, report: CareerReportTOON): Content[] {
                         [
                             { 
                                 text: [
-                                    { text: '🎯 Archétype\n', style: 'small' },
+                                    { text: '[ARCHETYPE] Archétype\n', style: 'small' },
                                     { text: content.keyMetrics?.archetype || content.km?.arch || 'N/A', style: 'cardTitle' }
                                 ],
                                 border: [false, false, false, false],
@@ -1010,8 +1088,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const llmData = await llmResponse.json();
         let reportJSONString = llmData.choices[0].message.content;
 
-        // Clean potential markdown wrapper
-        reportJSONString = reportJSONString.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+        // === NETTOYAGE ET RÉPARATION JSON ROBUSTE === //
+        console.log('=== JSON REPAIR START ===');
+        console.log('Original length:', reportJSONString.length);
+        
+        const repairResult = repairJSON(reportJSONString);
+        
+        if (!repairResult.success) {
+            console.error('❌ JSON repair failed');
+            console.error('Repairs attempted:', repairResult.repairs);
+            console.error('Final error:', repairResult.error);
+            console.error('First 500 chars of repaired:', repairResult.repaired.substring(0, 500));
+            throw new Error(`JSON repair failed: ${repairResult.error}`);
+        }
+        
+        reportJSONString = repairResult.repaired;
+        console.log('✅ JSON repaired successfully');
+        console.log('Repairs applied:', repairResult.repairs.join(', '));
+        console.log('Cleaned length:', reportJSONString.length);
+        console.log('=== JSON REPAIR END ===');
 
         // 3. Validate and parse TOON JSON
         console.log('Validating and parsing TOON JSON response...');
