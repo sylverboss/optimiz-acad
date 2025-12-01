@@ -102,7 +102,7 @@ FORMAT TOON (Token-Oriented Object Notation) - COMPACT & STRUCTURÉ:
 ⚠️ REPONSE JSON UNIQUEMENT - PAS DE MARKDOWN, PAS DE TEXTE:
 
 Ta reponse DOIT commencer par { et terminer par }
-PAS de ```json, PAS de texte explicatif, PAS de commentaire
+PAS de code blocks markdown, PAS de texte explicatif, PAS de commentaire
 SEULEMENT le JSON brut et valide
 
 ⚠️ REGLE D'OR: TOUTES LES CLES ENTRE GUILLEMETS DOUBLES
