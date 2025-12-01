@@ -86,22 +86,22 @@ export default function HeroSection() {
           </ul>
 
           <div id="hero-cta" className="max-w-md">
-            <p className="mb-3 text-muted-foreground font-medium">{cta.title}</p>
+            <p className="mb-3 text-muted-foreground font-medium">{String(cta.title)}</p>
             <form onSubmit={handleFormSubmit} className="space-y-3">
               <Input
                 type="email"
-                placeholder={cta.placeholder}
+                placeholder={String(cta.placeholder)}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full px-4 py-4 border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:outline-none text-base h-auto"
               />
               <Button type="submit" size="lg" className="w-full px-6 py-4 rounded-xl text-base h-auto shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-                {cta.buttonText}
-                <ArrowRight />
+                <span className="mr-2">{String(cta.buttonText)}</span>
+                <ArrowRight className="w-5 h-5" />
               </Button>
             </form>
-            <p className="text-xs text-muted-foreground mt-3 opacity-75">{cta.subtext}</p>
+            <p className="text-xs text-muted-foreground mt-3 opacity-75">{String(cta.subtext)}</p>
           </div>
         </div>
         <div className="hidden lg:block w-1/2 pl-12">
