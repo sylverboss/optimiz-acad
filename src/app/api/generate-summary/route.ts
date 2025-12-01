@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { assessmentContent } from '@/lib/career-assessment-content';
 import { getQuizReportPrompt } from '@/lib/report-prompt';
+import { repairJSON } from '@/lib/json-repair';
 
 const openrouter = new OpenAI({
     baseURL: "https://openrouter.ai/api/v1",
@@ -64,15 +65,35 @@ export async function POST(req: NextRequest) {
                 type: "json_object",
                 schema: summarySchema
             },
-            temperature: 0.7,
+            temperature: 0.5,
         });
 
-        const summary = JSON.parse(response.choices[0].message.content || "{}");
+        let summaryJSONString = response.choices[0].message.content || "{}";
+
+        // Clean and repair JSON (LLM sometimes returns markdown code blocks)
+        console.log('[SUMMARY] Original response length:', summaryJSONString.length);
+        console.log('[SUMMARY] First 100 chars:', summaryJSONString.substring(0, 100));
+
+        const repairResult = repairJSON(summaryJSONString);
+
+        if (!repairResult.success) {
+            console.error('[SUMMARY] JSON repair failed:', repairResult.error);
+            console.error('[SUMMARY] Repairs attempted:', repairResult.repairs);
+            throw new Error(`JSON repair failed: ${repairResult.error}`);
+        }
+
+        summaryJSONString = repairResult.repaired;
+        console.log('[SUMMARY] JSON repaired successfully');
+
+        const summary = JSON.parse(summaryJSONString);
 
         return NextResponse.json(summary);
 
     } catch (error) {
         console.error('Error generating summary:', error);
-        return NextResponse.json({ error: 'Failed to generate report summary' }, { status: 500 });
+        return NextResponse.json({
+            error: 'Failed to generate report summary',
+            details: error instanceof Error ? error.message : 'Unknown error'
+        }, { status: 500 });
     }
 }
