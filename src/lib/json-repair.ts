@@ -227,6 +227,27 @@ function repairAtPosition(json: string, position: number): string {
     console.log('[JSON REPAIR] Context around position', position, ':', context);
     console.log('[JSON REPAIR] Character at position:', atPos, '(code:', atPos?.charCodeAt(0), ')');
 
+    // Stratégie 0b: Scanner en arrière pour trouver une clé sans guillemets
+    // Cela aide quand l'erreur pointe au milieu/fin d'une clé non-quotée
+    let scanPos = position - 1;
+    while (scanPos >= 0 && /[a-zA-Z0-9_]/.test(json[scanPos])) {
+        scanPos--;
+    }
+    // Maintenant scanPos pointe juste avant le début potentiel d'une clé
+    const potentialKeyStart = scanPos + 1;
+    if (potentialKeyStart < position) {
+        const beforeKey = json.substring(0, potentialKeyStart);
+        const keyText = json.substring(potentialKeyStart, position + 1);
+        const afterKey = json.substring(position + 1);
+
+        // Vérifier si c'est vraiment une clé (précédé par { ou , et suivi de :)
+        if ((beforeKey.trimEnd().endsWith('{') || beforeKey.trimEnd().endsWith(',')) &&
+            afterKey.trimStart().startsWith(':')) {
+            console.log('[JSON REPAIR] Found unquoted key via backward scan:', keyText);
+            return beforeKey + '"' + keyText.trim() + '"' + afterKey;
+        }
+    }
+
     // Stratégie 1: Guillemet manquant avant :
     if (atPos === ':' && !before.trimEnd().endsWith('"')) {
         const wordMatch = before.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);

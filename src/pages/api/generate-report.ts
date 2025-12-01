@@ -1498,47 +1498,75 @@ async function generateReportInBackground(email: string, firstName: string, sele
         console.log('Generating prompt for', firstName);
         const prompt = getQuizReportPrompt(userResponses, false, firstName);
 
-        // 2. Get JSON report from LLM
+        // 2. Get JSON report from LLM with retry logic
         console.log('[BACKGROUND] Calling LLM API...');
-        const llmResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: {
-                "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                model: OPENROUTER_MODEL_ID,
-                messages: [{ role: "user", content: prompt }],
-                temperature: 0.7,
-                max_tokens: 16000
-            })
-        });
 
-        if (!llmResponse.ok) {
-            const errorText = await llmResponse.text();
-            throw new Error(`OpenRouter API error: ${llmResponse.statusText} - ${errorText}`);
-        }
+        let reportJSONString: string = '';
+        let repairResult: any;
+        const maxAttempts = 2;
 
-        const llmData = await llmResponse.json();
-        let reportJSONString = llmData.choices[0].message.content;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            console.log(`[BACKGROUND] Attempt ${attempt}/${maxAttempts}`);
 
-        // === NETTOYAGE ET RÉPARATION JSON ROBUSTE === //
-        console.log('[BACKGROUND] === JSON REPAIR START ===');
-        console.log('[BACKGROUND] Original length:', reportJSONString.length);
+            // Use stricter temperature on retry
+            const temperature = attempt === 1 ? 0.5 : 0.2;
 
-        const repairResult = repairJSON(reportJSONString);
+            const llmResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: OPENROUTER_MODEL_ID,
+                    messages: attempt === 1
+                        ? [{ role: "user", content: prompt }]
+                        : [
+                            { role: "user", content: prompt },
+                            { role: "assistant", content: "Je vais générer un JSON parfaitement valide avec TOUTES les clés entre guillemets doubles." },
+                            { role: "user", content: "CRITIQUE: Le JSON précédent avait des clés sans guillemets. CETTE FOIS, vérifie CHAQUE clé avant d'envoyer. Format requis: {\"m\":{\"id\":\"...\"}}, PAS {m:{id:\"...\"}}. Génère maintenant." }
+                        ],
+                    temperature: temperature,
+                    max_tokens: 16000
+                })
+            });
 
-        if (!repairResult.success) {
-            console.error('[BACKGROUND] ❌ JSON repair failed');
+            if (!llmResponse.ok) {
+                const errorText = await llmResponse.text();
+                throw new Error(`OpenRouter API error: ${llmResponse.statusText} - ${errorText}`);
+            }
+
+            const llmData = await llmResponse.json();
+            reportJSONString = llmData.choices[0].message.content;
+
+            // === NETTOYAGE ET RÉPARATION JSON ROBUSTE === //
+            console.log('[BACKGROUND] === JSON REPAIR START ===');
+            console.log('[BACKGROUND] Original length:', reportJSONString.length);
+            console.log('[BACKGROUND] First 200 chars:', reportJSONString.substring(0, 200));
+
+            repairResult = repairJSON(reportJSONString);
+
+            if (repairResult.success) {
+                console.log('[BACKGROUND] ✅ JSON repaired successfully on attempt', attempt);
+                console.log('[BACKGROUND] Repairs applied:', repairResult.repairs.join(', '));
+                reportJSONString = repairResult.repaired;
+                break; // Success, exit retry loop
+            }
+
+            // Failed repair
+            console.error(`[BACKGROUND] ❌ JSON repair failed on attempt ${attempt}`);
             console.error('[BACKGROUND] Repairs attempted:', repairResult.repairs);
             console.error('[BACKGROUND] Final error:', repairResult.error);
             console.error('[BACKGROUND] First 500 chars of repaired:', repairResult.repaired.substring(0, 500));
-            throw new Error(`JSON repair failed: ${repairResult.error}`);
+
+            if (attempt === maxAttempts) {
+                // Last attempt failed, throw error
+                throw new Error(`JSON repair failed after ${maxAttempts} attempts: ${repairResult.error}`);
+            }
+
+            console.log(`[BACKGROUND] Retrying with stricter prompt (attempt ${attempt + 1})...`);
         }
 
-        reportJSONString = repairResult.repaired;
-        console.log('[BACKGROUND] ✅ JSON repaired successfully');
-        console.log('[BACKGROUND] Repairs applied:', repairResult.repairs.join(', '));
         console.log('[BACKGROUND] Cleaned length:', reportJSONString.length);
         console.log('[BACKGROUND] === JSON REPAIR END ===');
 
