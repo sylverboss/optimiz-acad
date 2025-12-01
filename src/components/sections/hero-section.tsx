@@ -35,18 +35,18 @@ export default function HeroSection() {
       // Get button position for confetti origin
       const rect = buttonRef.current.getBoundingClientRect();
       setConfettiOrigin({
-        x: (rect.left + rect.width / 2) / width,
-        y: (rect.top + rect.height / 2) / height,
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
       });
 
       // Activate confetti effect
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 3500);
+      setTimeout(() => setShowConfetti(false), 2500);
 
       // Navigate to career assessment after showing confetti
       setTimeout(() => {
         router.push(`/career-assessment?email=${encodeURIComponent(email)}`);
-      }, 3000);
+      }, 1500);
     }
   };
 
@@ -58,16 +58,17 @@ export default function HeroSection() {
             width={width}
             height={height}
             recycle={false}
-            numberOfPieces={300}
+            numberOfPieces={500}
             confettiSource={{
-              x: confettiOrigin.x * width,
-              y: confettiOrigin.y * height,
+              x: confettiOrigin.x,
+              y: confettiOrigin.y,
               w: 10,
               h: 10,
             }}
-            initialVelocityX={15}
-            initialVelocityY={20}
-            gravity={0.3}
+            initialVelocityX={20}
+            initialVelocityY={30}
+            gravity={0.25}
+            colors={['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4']}
           />
         </div>
       )}
