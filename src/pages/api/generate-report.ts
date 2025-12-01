@@ -114,60 +114,100 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
 
             const printer = new PdfPrinter(fonts);
 
-            // Styles basés sur le design system
+            // Styles professionnels basés sur la palette Optimiz Academy
+            const brandBlue = '0047FF';
+            const brandLightBlue = 'F0F5FF';
+            const brandDark = '111827';
+            const brandGray = '6B7280';
+
             const styles: { [name: string]: Style } = {
                 pageTitle: {
                     font: 'Montserrat',
-                    fontSize: 32,
+                    fontSize: 36,
                     bold: true,
-                    color: report.design.colors.primary.replace('#', ''),
+                    color: brandBlue,
                     alignment: 'center',
-                    margin: [0, 20, 0, 20]
+                    margin: [0, 0, 0, 30]
                 },
                 sectionTitle: {
                     font: 'Montserrat',
-                    fontSize: 24,
+                    fontSize: 26,
                     bold: true,
-                    color: report.design.colors.primary.replace('#', ''),
-                    margin: [0, 20, 0, 10]
+                    color: brandBlue,
+                    margin: [0, 0, 0, 15]
                 },
                 subSectionTitle: {
                     font: 'Montserrat',
                     fontSize: 18,
                     bold: true,
-                    color: report.design.colors.secondary.replace('#', ''),
-                    margin: [0, 15, 0, 8]
+                    color: brandDark,
+                    margin: [0, 12, 0, 8]
                 },
                 body: {
                     font: 'OpenSans',
                     fontSize: 11,
-                    lineHeight: 1.6,
+                    lineHeight: 1.7,
+                    color: brandDark,
                     margin: [0, 0, 0, 10]
+                },
+                bodyLarge: {
+                    font: 'OpenSans',
+                    fontSize: 13,
+                    lineHeight: 1.7,
+                    color: brandDark,
+                    margin: [0, 0, 0, 12]
                 },
                 highlight: {
                     font: 'OpenSans',
                     fontSize: 11,
                     bold: true,
-                    color: report.design.colors.accent.replace('#', '')
+                    color: brandBlue
                 },
                 quote: {
-                    font: 'OpenSans',
-                    fontSize: 13,
+                    font: 'Montserrat',
+                    fontSize: 16,
                     italics: true,
-                    color: report.design.colors.secondary.replace('#', ''),
+                    color: brandBlue,
                     alignment: 'center',
-                    margin: [40, 15, 40, 15]
+                    margin: [40, 20, 40, 20]
                 },
                 cardTitle: {
                     font: 'Montserrat',
-                    fontSize: 14,
+                    fontSize: 15,
                     bold: true,
-                    margin: [0, 0, 0, 5]
+                    color: brandBlue,
+                    margin: [0, 0, 0, 6]
+                },
+                cardText: {
+                    font: 'OpenSans',
+                    fontSize: 11,
+                    lineHeight: 1.6,
+                    color: brandDark
+                },
+                label: {
+                    font: 'OpenSans',
+                    fontSize: 9,
+                    bold: true,
+                    color: brandGray,
+                    margin: [0, 0, 0, 3]
                 },
                 small: {
                     font: 'OpenSans',
                     fontSize: 9,
-                    color: '#666666'
+                    color: brandGray
+                },
+                badge: {
+                    font: 'Montserrat',
+                    fontSize: 10,
+                    bold: true,
+                    color: 'FFFFFF',
+                    alignment: 'center'
+                },
+                number: {
+                    font: 'Montserrat',
+                    fontSize: 42,
+                    bold: true,
+                    color: brandBlue
                 }
             };
 
@@ -260,49 +300,139 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
 
 function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
     try {
-        const primaryColor = report.design.colors.primary.replace('#', '');
-        const accentColor = report.design.colors.accent.replace('#', '');
-        
+        const brandBlue = '0047FF';
+        const brandLightBlue = 'F0F5FF';
+
         return [
-            { text: content.logo || 'Optimiz Academy', style: 'small', alignment: 'center', margin: [0, 100, 0, 30] },
-        { 
-            text: content.mainTitle, 
-            font: 'Montserrat',
-            fontSize: 36,
-            bold: true,
-            color: primaryColor,
-            alignment: 'center',
-            margin: [0, 0, 0, 30]
-        },
-        { 
-            text: content.archetype, 
-            font: 'Montserrat',
-            fontSize: 20,
-            italics: true,
-            color: accentColor,
-            alignment: 'center',
-            margin: [0, 0, 0, 40]
-        },
-        { 
-            text: content.userName, 
-            font: 'Montserrat',
-            fontSize: 28,
-            bold: true,
-            alignment: 'center',
-            margin: [0, 0, 0, 80]
-        },
-        { 
-            text: `Code: ${content.reportCode}`, 
-            style: 'small',
-            alignment: 'center'
-        },
-        ...(content.confidential ? [{ 
-            text: '⚠️ Confidentiel', 
-            style: 'small',
-            alignment: 'center',
-            margin: [0, 5, 0, 0]
-        }] : [])
-    ];
+            // Logo avec style moderne
+            {
+                text: content.logo || 'OPTIMIZ ACADEMY',
+                font: 'Montserrat',
+                fontSize: 14,
+                bold: true,
+                color: brandBlue,
+                letterSpacing: 2,
+                alignment: 'center',
+                margin: [0, 80, 0, 60]
+            },
+
+            // Titre principal dans une box bleue
+            {
+                table: {
+                    widths: ['*'],
+                    body: [[
+                        {
+                            text: content.mainTitle || 'VOTRE PROFIL DE CARRIERE',
+                            font: 'Montserrat',
+                            fontSize: 32,
+                            bold: true,
+                            color: 'FFFFFF',
+                            alignment: 'center',
+                            margin: [20, 30, 20, 30]
+                        }
+                    ]]
+                },
+                layout: {
+                    fillColor: brandBlue,
+                    hLineWidth: () => 0,
+                    vLineWidth: () => 0
+                },
+                margin: [40, 0, 40, 40]
+            },
+
+            // Archétype avec badge
+            {
+                table: {
+                    widths: ['*'],
+                    body: [[
+                        {
+                            stack: [
+                                {
+                                    text: 'VOTRE PROFIL',
+                                    style: 'label',
+                                    alignment: 'center',
+                                    margin: [0, 0, 0, 8]
+                                },
+                                {
+                                    text: content.archetype || 'Professionnel',
+                                    font: 'Montserrat',
+                                    fontSize: 24,
+                                    bold: true,
+                                    color: brandBlue,
+                                    alignment: 'center'
+                                }
+                            ],
+                            border: [false, false, false, false],
+                            margin: [20, 20, 20, 20]
+                        }
+                    ]]
+                },
+                layout: {
+                    fillColor: brandLightBlue,
+                    hLineWidth: () => 0,
+                    vLineWidth: () => 0
+                },
+                margin: [60, 0, 60, 60]
+            },
+
+            // Nom de l'utilisateur
+            {
+                text: `Préparé pour ${content.userName}`,
+                font: 'Montserrat',
+                fontSize: 20,
+                alignment: 'center',
+                color: '111827',
+                margin: [0, 0, 0, 8]
+            },
+
+            // Date et code
+            {
+                columns: [
+                    { width: '*', text: '' },
+                    {
+                        width: 'auto',
+                        stack: [
+                            {
+                                text: new Date().toLocaleDateString('fr-FR', {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric'
+                                }),
+                                style: 'small',
+                                alignment: 'center'
+                            },
+                            {
+                                text: `Code: ${content.reportCode}`,
+                                style: 'small',
+                                alignment: 'center',
+                                margin: [0, 3, 0, 0]
+                            }
+                        ]
+                    },
+                    { width: '*', text: '' }
+                ],
+                margin: [0, 0, 0, 30]
+            },
+
+            // Badge confidentiel si applicable
+            ...(content.confidential ? [{
+                table: {
+                    widths: ['auto'],
+                    body: [[{
+                        text: 'CONFIDENTIEL',
+                        style: 'badge',
+                        margin: [12, 6, 12, 6]
+                    }]]
+                },
+                layout: {
+                    fillColor: 'EF4444',
+                    hLineWidth: () => 0,
+                    vLineWidth: () => 0
+                },
+                alignment: 'center',
+                margin: [0, 0, 0, 0]
+            }] : [])
+        ];
     } catch (error) {
         console.error('Error in buildCoverPage:', error);
         return [{ text: 'Cover Page Error', style: 'body' }];
@@ -312,55 +442,146 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
 function buildIntroPage(section: any, report: CareerReportTOON): Content[] {
     try {
         const content = section.content;
-        
+        const brandBlue = '0047FF';
+        const brandLightBlue = 'F0F5FF';
+        const brandDark = '111827';
+
         return [
-            { text: section.title || 'Introduction', style: 'pageTitle' },
-            { text: content.msg || content.welcomeMessage || '', style: 'body', margin: [0, 0, 0, 20] },
+            { text: section.title || 'Bienvenue', style: 'pageTitle' },
+
+            // Message de bienvenue avec meilleur styling
+            {
+                text: content.msg || content.welcomeMessage || '',
+                style: 'bodyLarge',
+                alignment: 'justify',
+                margin: [0, 0, 0, 30]
+            },
+
+            // Titre des métriques clés
+            {
+                text: 'VOS CHIFFRES CLÉS',
+                font: 'Montserrat',
+                fontSize: 12,
+                bold: true,
+                color: brandDark,
+                letterSpacing: 1,
+                margin: [0, 0, 0, 15]
+            },
+
+            // Grille de métriques avec design moderne
             {
                 table: {
                     widths: ['*', '*'],
+                    heights: [85, 85],
                     body: [
                         [
-                            { 
-                                text: [
-                                    { text: '[ARCHETYPE] Archétype\n', style: 'small' },
-                                    { text: content.keyMetrics?.archetype || content.km?.arch || 'N/A', style: 'cardTitle' }
+                            {
+                                stack: [
+                                    {
+                                        text: 'ARCHETYPE',
+                                        style: 'label',
+                                        alignment: 'center',
+                                        margin: [0, 0, 0, 10]
+                                    },
+                                    {
+                                        text: content.keyMetrics?.archetype || content.km?.arch || 'Professionnel',
+                                        font: 'Montserrat',
+                                        fontSize: 16,
+                                        bold: true,
+                                        color: brandBlue,
+                                        alignment: 'center'
+                                    }
                                 ],
+                                fillColor: brandLightBlue,
                                 border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                margin: [15, 15, 15, 15]
                             },
-                            { 
-                                text: [
-                                    { text: '💡 Super-pouvoirs\n', style: 'small' },
-                                    { text: `${content.keyMetrics?.superPowers || content.km?.sp || 4} identifiés`, style: 'cardTitle' }
+                            {
+                                stack: [
+                                    {
+                                        text: 'SUPER-POUVOIRS',
+                                        style: 'label',
+                                        alignment: 'center',
+                                        margin: [0, 0, 0, 10]
+                                    },
+                                    {
+                                        text: (content.keyMetrics?.superPowers || content.km?.sp || 4).toString(),
+                                        style: 'number',
+                                        alignment: 'center'
+                                    },
+                                    {
+                                        text: 'identifiés',
+                                        style: 'small',
+                                        alignment: 'center',
+                                        margin: [0, 5, 0, 0]
+                                    }
                                 ],
+                                fillColor: brandLightBlue,
                                 border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                margin: [15, 15, 15, 15]
                             }
                         ],
                         [
-                            { 
-                                text: [
-                                    { text: '🚀 Pistes carrière\n', style: 'small' },
-                                    { text: `${content.keyMetrics?.careerTracks || content.km?.ct || 15}+`, style: 'cardTitle' }
+                            {
+                                stack: [
+                                    {
+                                        text: 'PISTES CARRIERE',
+                                        style: 'label',
+                                        alignment: 'center',
+                                        margin: [0, 0, 0, 10]
+                                    },
+                                    {
+                                        text: `${content.keyMetrics?.careerTracks || content.km?.ct || 15}+`,
+                                        style: 'number',
+                                        alignment: 'center'
+                                    },
+                                    {
+                                        text: 'opportunités',
+                                        style: 'small',
+                                        alignment: 'center',
+                                        margin: [0, 5, 0, 0]
+                                    }
                                 ],
+                                fillColor: brandLightBlue,
                                 border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                margin: [15, 15, 15, 15]
                             },
-                            { 
-                                text: [
-                                    { text: '⚡ Score d\'autonomie\n', style: 'small' },
-                                    { text: `${content.keyMetrics?.autonomyScore || content.km?.as || 90}/100`, style: 'cardTitle' }
+                            {
+                                stack: [
+                                    {
+                                        text: 'SCORE D\'AUTONOMIE',
+                                        style: 'label',
+                                        alignment: 'center',
+                                        margin: [0, 0, 0, 10]
+                                    },
+                                    {
+                                        text: (content.keyMetrics?.autonomyScore || content.km?.as || 90).toString(),
+                                        style: 'number',
+                                        alignment: 'center'
+                                    },
+                                    {
+                                        text: '/ 100',
+                                        style: 'small',
+                                        alignment: 'center',
+                                        margin: [0, 5, 0, 0]
+                                    }
                                 ],
+                                fillColor: brandLightBlue,
                                 border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                margin: [15, 15, 15, 15]
                             }
                         ]
                     ]
                 },
                 layout: {
-                    fillColor: report.design.colors.background
-                }
+                    hLineWidth: (i: number) => 0,
+                    vLineWidth: (i: number) => 0,
+                    paddingLeft: () => 5,
+                    paddingRight: () => 5,
+                    paddingTop: () => 5,
+                    paddingBottom: () => 5
+                },
+                margin: [0, 0, 0, 20]
             }
         ];
     } catch (error) {
@@ -966,80 +1187,259 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
 function buildConclusionPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
-
-    result.push({ 
-        text: section.title,
-        font: 'Montserrat',
-        fontSize: 28,
-        bold: true,
-        color: report.design.colors.primary.replace('#', ''),
-        alignment: 'center',
-        margin: [0, 80, 0, 40]
-    });
+    const brandBlue = '0047FF';
+    const brandLightBlue = 'F0F5FF';
+    const brandDark = '111827';
 
     result.push({
-        table: {
-            widths: ['*'],
-            body: [[{
-                text: content.inspirationalQuote,
-                style: 'quote',
-                border: [true, true, true, true],
-                borderColor: [report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary],
-                margin: [20, 20, 20, 20]
-            }]]
-        },
-        margin: [0, 0, 0, 30]
+        text: section.title || 'Prêt à Passer à l\'Action ?',
+        font: 'Montserrat',
+        fontSize: 32,
+        bold: true,
+        color: brandBlue,
+        alignment: 'center',
+        margin: [0, 60, 0, 40]
     });
 
-    result.push({ text: content.personalMessage, style: 'body', margin: [40, 0, 40, 40] });
-
-    // Bonus
+    // Citation inspirante avec design élégant
     result.push({
         table: {
             widths: ['*'],
             body: [[{
                 stack: [
-                    { text: '🎁 VOTRE BONUS EXCLUSIF', style: 'sectionTitle', alignment: 'center', margin: [0, 0, 0, 10] },
-                    { text: content.bonus.title, fontSize: 16, bold: true, alignment: 'center', margin: [0, 0, 0, 5] },
-                    { text: `Valeur: ${content.bonus.value}`, style: 'highlight', fontSize: 14, alignment: 'center', margin: [0, 0, 0, 15] },
                     {
-                        ul: content.bonus.includes,
-                        style: 'body',
+                        canvas: [{
+                            type: 'line',
+                            x1: 0,
+                            y1: 0,
+                            x2: 60,
+                            y2: 0,
+                            lineWidth: 3,
+                            lineColor: brandBlue
+                        }],
                         margin: [0, 0, 0, 15]
                     },
                     {
-                        text: content.bonus.ctaText.toUpperCase(),
-                        font: 'Montserrat',
-                        fontSize: 14,
-                        bold: true,
-                        color: '#FFFFFF',
-                        fillColor: report.design.colors.secondary,
+                        text: content.inspirationalQuote || content.q || '',
+                        style: 'quote',
                         alignment: 'center',
-                        margin: [60, 10, 60, 10]
+                        margin: [30, 0, 30, 15]
                     },
                     {
-                        text: content.bonus.ctaUrl,
-                        fontSize: 9,
-                        alignment: 'center',
-                        link: content.bonus.ctaUrl,
-                        color: report.design.colors.secondary.replace('#', '')
+                        canvas: [{
+                            type: 'line',
+                            x1: 0,
+                            y1: 0,
+                            x2: 60,
+                            y2: 0,
+                            lineWidth: 3,
+                            lineColor: brandBlue
+                        }],
+                        alignment: 'right',
+                        margin: [0, 0, 0, 0]
                     }
                 ],
-                border: [true, true, true, true],
-                borderColor: [report.design.colors.accent, report.design.colors.accent, report.design.colors.accent, report.design.colors.accent],
-                fillColor: report.design.colors.background,
+                border: [false, false, false, false],
                 margin: [20, 20, 20, 20]
             }]]
-        }
+        },
+        layout: {
+            fillColor: brandLightBlue,
+            hLineWidth: () => 0,
+            vLineWidth: () => 0
+        },
+        margin: [0, 0, 0, 35]
     });
 
-    // Footer
-    result.push({ text: '', pageBreak: 'before' });
+    // Message personnel
+    result.push({
+        text: content.personalMessage || content.msg || '',
+        style: 'bodyLarge',
+        alignment: 'justify',
+        margin: [0, 0, 0, 40]
+    });
+
+    // BONUS SECTION - Design WOW avec effet premium
+    result.push({
+        table: {
+            widths: ['*'],
+            body: [
+                [{
+                    text: 'OFFRE EXCLUSIVE',
+                    font: 'Montserrat',
+                    fontSize: 10,
+                    bold: true,
+                    letterSpacing: 2,
+                    color: 'FFFFFF',
+                    alignment: 'center',
+                    fillColor: brandBlue,
+                    border: [false, false, false, false],
+                    margin: [20, 12, 20, 12]
+                }],
+                [{
+                    stack: [
+                        {
+                            text: content.bonus?.title || content.bon?.t || '30min Consultation Offerte',
+                            font: 'Montserrat',
+                            fontSize: 22,
+                            bold: true,
+                            color: brandBlue,
+                            alignment: 'center',
+                            margin: [0, 20, 0, 10]
+                        },
+                        {
+                            table: {
+                                widths: ['auto'],
+                                body: [[{
+                                    text: `Valeur: ${content.bonus?.value || content.bon?.v || '200€'}`,
+                                    font: 'Montserrat',
+                                    fontSize: 14,
+                                    bold: true,
+                                    color: '10B981',
+                                    margin: [15, 5, 15, 5]
+                                }]]
+                            },
+                            layout: {
+                                fillColor: 'D1FAE5',
+                                hLineWidth: () => 0,
+                                vLineWidth: () => 0
+                            },
+                            alignment: 'center',
+                            margin: [0, 0, 0, 20]
+                        },
+                        {
+                            text: 'Ce qui est inclus:',
+                            font: 'Montserrat',
+                            fontSize: 11,
+                            bold: true,
+                            color: brandDark,
+                            margin: [30, 0, 30, 10]
+                        },
+                        {
+                            ul: content.bonus?.includes || content.bon?.inc || ['Analyse personnalisée', 'Plan d\'action sur mesure', 'Recommandations d\'experts'],
+                            style: 'cardText',
+                            margin: [40, 0, 40, 25]
+                        },
+                        // Gros bouton CTA avec effet
+                        {
+                            table: {
+                                widths: ['*'],
+                                body: [[{
+                                    text: (content.bonus?.ctaText || content.bon?.cta || 'RESERVER MA SESSION').toUpperCase(),
+                                    font: 'Montserrat',
+                                    fontSize: 14,
+                                    bold: true,
+                                    letterSpacing: 1,
+                                    color: 'FFFFFF',
+                                    alignment: 'center',
+                                    margin: [30, 15, 30, 15]
+                                }]]
+                            },
+                            layout: {
+                                fillColor: brandBlue,
+                                hLineWidth: () => 0,
+                                vLineWidth: () => 0
+                            },
+                            margin: [50, 0, 50, 15]
+                        },
+                        {
+                            text: content.bonus?.ctaUrl || content.bon?.u || 'https://calendly.com/optimiz-academy/30min',
+                            fontSize: 9,
+                            alignment: 'center',
+                            link: content.bonus?.ctaUrl || content.bon?.u || 'https://calendly.com/optimiz-academy/30min',
+                            color: brandBlue,
+                            decoration: 'underline',
+                            margin: [0, 0, 0, 5]
+                        }
+                    ],
+                    border: [false, false, false, false],
+                    fillColor: brandLightBlue,
+                    margin: [0, 0, 0, 0]
+                }]
+            ]
+        },
+        layout: {
+            hLineWidth: (i: number, node: any) => i === 1 ? 0 : 2,
+            vLineWidth: () => 2,
+            hLineColor: () => brandBlue,
+            vLineColor: () => brandBlue,
+            paddingLeft: () => 0,
+            paddingRight: () => 0,
+            paddingTop: () => 0,
+            paddingBottom: () => 0
+        },
+        margin: [20, 0, 20, 35]
+    });
+
+    // Rappel code promo avec urgence
+    result.push({
+        table: {
+            widths: ['*'],
+            body: [[{
+                stack: [
+                    {
+                        text: '⏰ OFFRE LIMITÉE',
+                        font: 'Montserrat',
+                        fontSize: 10,
+                        bold: true,
+                        color: 'DC2626',
+                        alignment: 'center',
+                        margin: [0, 0, 0, 5]
+                    },
+                    {
+                        text: content.footer?.promoCodeReminder || content.ft?.pc || 'Code ALEX30 valable 48h',
+                        font: 'OpenSans',
+                        fontSize: 11,
+                        bold: true,
+                        color: brandDark,
+                        alignment: 'center'
+                    }
+                ],
+                border: [false, false, false, false],
+                margin: [20, 12, 20, 12]
+            }]]
+        },
+        layout: {
+            fillColor: 'FEE2E2',
+            hLineWidth: () => 0,
+            vLineWidth: () => 0
+        },
+        margin: [40, 0, 40, 30]
+    });
+
+    // Footer contact
     result.push({
         stack: [
-            { text: content.footer.contacts, style: 'small', alignment: 'center', margin: [0, 100, 0, 10] },
-            { text: content.footer.promoCodeReminder, style: 'highlight', alignment: 'center' }
-        ]
+            {
+                canvas: [{
+                    type: 'line',
+                    x1: 0,
+                    y1: 0,
+                    x2: 515,
+                    y2: 0,
+                    lineWidth: 1,
+                    lineColor: 'E5E7EB'
+                }],
+                margin: [0, 20, 0, 20]
+            },
+            {
+                text: content.footer?.contacts || content.ft?.ct || 'contact@optimiz.com',
+                style: 'small',
+                alignment: 'center',
+                color: brandDark
+            },
+            {
+                text: 'OPTIMIZ ACADEMY',
+                font: 'Montserrat',
+                fontSize: 10,
+                bold: true,
+                letterSpacing: 1,
+                color: brandBlue,
+                alignment: 'center',
+                margin: [0, 10, 0, 0]
+            }
+        ],
+        margin: [0, 20, 0, 0]
     });
 
     return result;
