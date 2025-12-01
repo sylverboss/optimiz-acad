@@ -9,11 +9,15 @@ import { content } from '@/lib/content';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
+import Confetti from 'react-confetti';
+import { useWindowSize } from '@react-hook/window-size';
 
 export default function HeroSection() {
   const { badge, title, rotatingTitle, subtitle, listItems, cta, image } = content.hero;
   const [index, setIndex] = useState(0);
   const [email, setEmail] = useState('');
+  const [showConfetti, setShowConfetti] = useState(false);
+  const { width, height } = useWindowSize();
   const router = useRouter();
 
   useEffect(() => {
@@ -38,7 +42,18 @@ export default function HeroSection() {
   };
 
   return (
-    <section id="hero" className="py-24 px-4 min-h-[700px] lg:h-auto flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50/30 to-indigo-50/50">
+    <>
+      {showConfetti && (
+        <div className="fixed inset-0 z-50 pointer-events-none">
+          <Confetti
+            width={width}
+            height={height}
+            recycle={false}
+            numberOfPieces={500}
+          />
+        </div>
+      )}
+      <section id="hero" className="py-24 px-4 min-h-[700px] lg:h-auto flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50/30 to-indigo-50/50">
 
        <div className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-1/4 opacity-10">
           <div className="w-96 h-96 relative">
@@ -148,5 +163,6 @@ export default function HeroSection() {
           </div>
       </div>
     </section>
+    </>
   );
 }
