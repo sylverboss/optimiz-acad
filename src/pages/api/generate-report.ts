@@ -1045,27 +1045,61 @@ function buildConclusionPage(section: any, report: CareerReportTOON): Content[] 
     return result;
 }
 
-// --- API Handler --- //
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    if (req.method !== 'POST') {
-        return res.status(405).json({ message: 'Method Not Allowed' });
+// --- Helper: Send Error Email to Admin --- //
+async function sendErrorEmailToAdmin(error: Error, email: string, firstName: string) {
+    if (!ADMIN_EMAIL) return;
+
+    try {
+        await zeptoClient.sendMail({
+            from: { address: FROM_EMAIL, name: "Optimiz Academy Error" },
+            to: [{ email_address: { address: ADMIN_EMAIL, name: "Admin" } }],
+            subject: `🚨 Erreur Génération Rapport - ${firstName}`,
+            htmlbody: `
+                <div style="font-family: Arial, sans-serif;">
+                    <h2 style="color: #DC2626;">Erreur lors de la génération d'un rapport</h2>
+                    <table style="border-collapse: collapse; width: 100%; max-width: 500px;">
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Prénom:</strong></td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">${firstName}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Email:</strong></td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">${email}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd;"><strong>Date:</strong></td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">${new Date().toLocaleString('fr-FR')}</td>
+                        </tr>
+                    </table>
+                    <h3 style="color: #DC2626; margin-top: 20px;">Détails de l'erreur:</h3>
+                    <pre style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; overflow-x: auto;">${error.message}\n\n${error.stack || ''}</pre>
+                    <p style="margin-top: 20px; padding: 10px; background-color: #FEE2E2; border-left: 4px solid #DC2626;">
+                        <strong>⚠️ Action requise:</strong> Contacter l'utilisateur et régénérer manuellement le rapport.
+                    </p>
+                </div>
+            `
+        });
+        console.log('Error notification sent to admin');
+    } catch (emailError) {
+        console.error('Failed to send error email to admin:', emailError);
     }
+}
 
-    const { email, firstName, selections } = req.body;
-
+// --- Background Report Generation --- //
+async function generateReportInBackground(email: string, firstName: string, selections: any) {
     try {
         // --- Data Transformation --- //
         const userResponses = Object.entries(selections).map(([question, answer]) => ({
             question: question,
             answer: String(answer)
         }));
-        
+
         // 1. Generate LLM prompt
         console.log('Generating prompt for', firstName);
         const prompt = getQuizReportPrompt(userResponses, false, firstName);
 
         // 2. Get JSON report from LLM
-        console.log('Calling LLM API...');
+        console.log('[BACKGROUND] Calling LLM API...');
         const llmResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
             method: "POST",
             headers: {
@@ -1089,27 +1123,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         let reportJSONString = llmData.choices[0].message.content;
 
         // === NETTOYAGE ET RÉPARATION JSON ROBUSTE === //
-        console.log('=== JSON REPAIR START ===');
-        console.log('Original length:', reportJSONString.length);
-        
+        console.log('[BACKGROUND] === JSON REPAIR START ===');
+        console.log('[BACKGROUND] Original length:', reportJSONString.length);
+
         const repairResult = repairJSON(reportJSONString);
-        
+
         if (!repairResult.success) {
-            console.error('❌ JSON repair failed');
-            console.error('Repairs attempted:', repairResult.repairs);
-            console.error('Final error:', repairResult.error);
-            console.error('First 500 chars of repaired:', repairResult.repaired.substring(0, 500));
+            console.error('[BACKGROUND] ❌ JSON repair failed');
+            console.error('[BACKGROUND] Repairs attempted:', repairResult.repairs);
+            console.error('[BACKGROUND] Final error:', repairResult.error);
+            console.error('[BACKGROUND] First 500 chars of repaired:', repairResult.repaired.substring(0, 500));
             throw new Error(`JSON repair failed: ${repairResult.error}`);
         }
-        
+
         reportJSONString = repairResult.repaired;
-        console.log('✅ JSON repaired successfully');
-        console.log('Repairs applied:', repairResult.repairs.join(', '));
-        console.log('Cleaned length:', reportJSONString.length);
-        console.log('=== JSON REPAIR END ===');
+        console.log('[BACKGROUND] ✅ JSON repaired successfully');
+        console.log('[BACKGROUND] Repairs applied:', repairResult.repairs.join(', '));
+        console.log('[BACKGROUND] Cleaned length:', reportJSONString.length);
+        console.log('[BACKGROUND] === JSON REPAIR END ===');
 
         // 3. Validate and parse TOON JSON
-        console.log('Validating and parsing TOON JSON response...');
+        console.log('[BACKGROUND] Validating and parsing TOON JSON response...');
         const validation = validateReportJSON(reportJSONString);
         
         if (!validation.valid) {
@@ -1120,33 +1154,33 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // 4. Expand TOON compact format to full format if needed
         let report: CareerReportTOON;
         const isCompactTOON = validation.data.m && validation.data.d && validation.data.s;
-        
+
         if (isCompactTOON) {
-            console.log('Detected compact TOON format, expanding...');
+            console.log('[BACKGROUND] Detected compact TOON format, expanding...');
             const toonConverter = await import('@/lib/toon-converter');
             report = toonConverter.expandTOON(validation.data);
-            
+
             // Calculer les économies de tokens
             const savings = toonConverter.calculateTokenSavings(
                 reportJSONString,
                 JSON.stringify(report, null, 2)
             );
-            console.log(`Token savings: ${savings.savingsPercent}% (${savings.savings} chars saved)`);
+            console.log(`[BACKGROUND] Token savings: ${savings.savingsPercent}% (${savings.savings} chars saved)`);
         } else {
-            console.log('Using full format directly');
+            console.log('[BACKGROUND] Using full format directly');
             report = validation.data as CareerReportTOON;
         }
-        
-        console.log('Report parsed successfully');
+
+        console.log('[BACKGROUND] Report parsed successfully');
 
         // 5. Create PDF from JSON TOON
-        console.log('Generating PDF...');
+        console.log('[BACKGROUND] Generating PDF...');
         const pdfBuffer = await createPdfFromTOON(report);
         const pdfBase64 = pdfBuffer.toString('base64');
-        console.log('PDF generated successfully');
+        console.log('[BACKGROUND] PDF generated successfully');
 
-        // 5. Send email to the user
-        console.log('Sending email to user...');
+        // 6. Send email to the user
+        console.log('[BACKGROUND] Sending email to user...');
         await zeptoClient.sendMail({
             from: { address: FROM_EMAIL, name: "Optimiz Academy" },
             to: [{ email_address: { address: email, name: firstName } }],
@@ -1182,11 +1216,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                 mime_type: 'application/pdf'
             }]
         });
-        console.log('Email sent to user');
+        console.log('[BACKGROUND] ✅ Email sent to user successfully');
 
-        // 6. Send notification email to the admin
+        // 7. Send notification email to the admin
         if (ADMIN_EMAIL) {
-            console.log('Sending notification to admin...');
+            console.log('[BACKGROUND] Sending notification to admin...');
             await zeptoClient.sendMail({
                 from: { address: FROM_EMAIL, name: "Optimiz Academy Notification" },
                 to: [{ email_address: { address: ADMIN_EMAIL, name: "Admin" } }],
@@ -1228,18 +1262,56 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                     mime_type: 'application/pdf'
                 }]
             });
-            console.log('Notification sent to admin');
+            console.log('[BACKGROUND] ✅ Notification sent to admin');
         }
 
-        res.status(200).json({ 
-            message: 'Report generated and sent successfully!',
-            reportId: report.meta.reportId
+        console.log(`[BACKGROUND] ✅ Report generation completed successfully for ${firstName}`);
+
+    } catch (error) {
+        console.error(`[BACKGROUND] ❌ Error generating report for ${firstName}:`, error);
+        // Send error notification to admin
+        await sendErrorEmailToAdmin(
+            error instanceof Error ? error : new Error(String(error)),
+            email,
+            firstName
+        );
+    }
+}
+
+// --- API Handler --- //
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    if (req.method !== 'POST') {
+        return res.status(405).json({ message: 'Method Not Allowed' });
+    }
+
+    const { email, firstName, selections } = req.body;
+
+    // Validation des données
+    if (!email || !firstName || !selections) {
+        return res.status(400).json({
+            message: 'Missing required fields: email, firstName, or selections'
+        });
+    }
+
+    try {
+        // Lancer la génération en arrière-plan (fire and forget)
+        console.log(`🚀 Starting background report generation for ${firstName} (${email})`);
+
+        // Ne pas attendre la completion, lancer en background
+        generateReportInBackground(email, firstName, selections).catch(error => {
+            console.error('[BACKGROUND] Unhandled error in background generation:', error);
+        });
+
+        // Réponse immédiate à l'utilisateur
+        return res.status(202).json({
+            message: 'Votre rapport est en cours de génération. Vous le recevrez par email d\'ici quelques minutes.',
+            status: 'processing'
         });
 
     } catch (error) {
-        console.error("Error in generate-report API:", error);
-        res.status(500).json({ 
-            message: 'Internal Server Error',
+        console.error("Error initiating report generation:", error);
+        return res.status(500).json({
+            message: 'Erreur lors du lancement de la génération du rapport',
             error: error instanceof Error ? error.message : 'Unknown error'
         });
     }

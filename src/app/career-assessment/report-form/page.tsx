@@ -98,14 +98,17 @@ export default function ReportPage() {
                 }),
             });
 
-            if (!response.ok) {
-                const errorData = await response.json();
+            // Accepter le code 202 (Accepted) en plus de 200
+            if (!response.ok && response.status !== 202) {
+                const errorData = await response.json().catch(() => ({ message: 'Erreur de connexion au serveur' }));
                 throw new Error(errorData.message || 'Une erreur est survenue lors de la génération du rapport.');
             }
 
+            // Succès : le rapport est en cours de génération en arrière-plan
             setIsSuccess(true);
         } catch (err: any) {
-            setSubmitError(err.message || 'Une erreur est survenue.');
+            console.error('Error submitting report form:', err);
+            setSubmitError(err.message || 'Une erreur est survenue. Veuillez réessayer.');
         } finally {
             setIsSubmitting(false);
         }
@@ -171,15 +174,28 @@ export default function ReportPage() {
     if (isSuccess) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-light-bg">
-                <Card className="w-full max-w-md text-center p-8 bg-white shadow-xl rounded-xl">
-                    <MailCheck className="w-16 h-16 mx-auto text-green-500" />
+                <Card className="w-full max-w-lg text-center p-8 bg-white shadow-xl rounded-xl">
+                    <div className="mb-6 relative">
+                        <MailCheck className="w-20 h-20 mx-auto text-green-500" />
+                        <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-24 h-24 bg-green-100 rounded-full -z-10 animate-ping"></div>
+                    </div>
                     <CardHeader>
-                        <CardTitle className="text-2xl font-display">Rapport envoyé !</CardTitle>
-                        <CardDescription className="mt-2 text-gray-600">Votre rapport complet est en route vers votre boîte de réception.</CardDescription>
+                        <CardTitle className="text-3xl font-display text-green-700">C'est parti ! 🎉</CardTitle>
+                        <CardDescription className="mt-4 text-gray-700 text-base leading-relaxed">
+                            Votre rapport personnalisé est <strong>en cours de génération</strong>.<br/>
+                            Vous le recevrez par email d'ici <strong>quelques minutes</strong>.
+                        </CardDescription>
                     </CardHeader>
-                     <CardFooter className="flex justify-center pt-6">
+                    <CardContent className="mt-4">
+                        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 text-left">
+                            <p className="text-sm text-blue-800">
+                                <strong>📧 Pensez à vérifier vos spams</strong> si vous ne recevez rien dans les 10 prochaines minutes.
+                            </p>
+                        </div>
+                    </CardContent>
+                     <CardFooter className="flex justify-center pt-6 gap-4">
                         <Link href="/" passHref>
-                            <Button variant="outline">Retour à l'accueil</Button>
+                            <Button size="lg" className="bg-brand-blue hover:bg-blue-700">Retour à l'accueil</Button>
                         </Link>
                     </CardFooter>
                 </Card>
