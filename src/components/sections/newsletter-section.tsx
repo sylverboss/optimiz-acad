@@ -1,168 +1,173 @@
-
-"use client";
-
-import { useActionState, useTransition } from 'react';
-import { useEffect, useRef, useState } from 'react';
-import { subscribeToNewsletter } from '@/app/actions';
+'use client';
+import { useState, useReducer, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { content } from '@/lib/content';
-import { ArrowRight, CheckCircle2, Loader2, Rocket, RefreshCw, HelpCircle } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import Confetti from 'react-confetti';
+import { useWindowSize } from '@react-hook/window-size';
 
-const initialState = {
-  message: '',
-  status: 'idle' as 'success' | 'error' | 'idle',
+// --- State Management --- //
+
+interface State {
+    formStep: 1 | 2;
+    subscriptionId: string | null;
+    firstName: string;
+    email: string;
+    loading: boolean;
+    error: string | null;
+    step1Success: boolean; // Flag to trigger confetti effect
+}
+
+type Action =
+    | { type: 'SET_FIELD'; payload: { field: 'firstName' | 'email'; value: string } }
+    | { type: 'SUBSCRIBE_START' }
+    | { type: 'SUBSCRIBE_STEP1_SUCCESS'; payload: string }
+    | { type: 'SUBSCRIBE_ERROR'; payload: string }
+    | { type: 'TAG_UPDATE_START' }
+    | { type: 'TAG_UPDATE_SUCCESS' }
+    | { type: 'RESET_EFFECTS' }
+    | { type: 'RESET_FORM' };
+
+const initialState: State = {
+    formStep: 1,
+    subscriptionId: null,
+    firstName: '',
+    email: '',
+    loading: false,
+    error: null,
+    step1Success: false,
 };
 
-type FormStep = 'initial' | 'qualify' | 'success';
+const reducer = (state: State, action: Action): State => {
+    switch (action.type) {
+        case 'SET_FIELD':
+            return { ...state, [action.payload.field]: action.payload.value, error: null };
+        case 'SUBSCRIBE_START':
+            return { ...state, loading: true, error: null };
+        case 'SUBSCRIBE_STEP1_SUCCESS':
+            return { ...state, loading: false, formStep: 2, subscriptionId: action.payload, step1Success: true };
+        case 'SUBSCRIBE_ERROR':
+            return { ...state, loading: false, error: action.payload };
+        case 'TAG_UPDATE_START':
+            return { ...state, loading: true, error: null };
+        case 'TAG_UPDATE_SUCCESS':
+            return { ...initialState };
+        case 'RESET_EFFECTS':
+            return { ...state, step1Success: false };
+        case 'RESET_FORM':
+            return { ...initialState };
+        default:
+            return state;
+    }
+};
+
+// --- Component --- //
 
 export default function NewsletterSection() {
-  const [state, formAction] = useActionState(subscribeToNewsletter, initialState);
-  const { toast } = useToast();
-  const formRef = useRef<HTMLFormElement>(null);
-  const [step, setStep] = useState<FormStep>('initial');
-  const [formData, setFormData] = useState({ firstName: '', email: '' });
-  const [isPending, startTransition] = useTransition();
-  const { title, subtitle, form, note } = content.newsletter;
+    const [state, dispatch] = useReducer(reducer, initialState);
+    const { toast } = useToast();
+    const [showConfetti, setShowConfetti] = useState(false);
+    const { width, height } = useWindowSize();
 
-  useEffect(() => {
-    if (state.status === 'error' && !isPending) {
-      toast({
-        title: 'Échec de l’inscription',
-        description: state.message,
-        variant: 'destructive',
-      });
-      // Reset to initial form if there's an error
-      setStep('initial');
-    }
-    if (state.status === 'success' && !isPending) {
-      setStep('success');
-    }
-  }, [state, toast, isPending]);
+    // Effect to trigger confetti on step 1 success
+    useEffect(() => {
+        if (state.step1Success) {
+            setShowConfetti(true);
+            const timer = setTimeout(() => setShowConfetti(false), 5000);
+            dispatch({ type: 'RESET_EFFECTS' }); // Reset the flag
+            return () => clearTimeout(timer); // Cleanup timer
+        }
+    }, [state.step1Success]);
 
-  const handleInitialSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const firstName = data.get('firstName') as string;
-    const email = data.get('email') as string;
+    const handleSubmitStep1 = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        dispatch({ type: 'SUBSCRIBE_START' });
 
-    if (firstName && email) {
-      setFormData({ firstName, email });
-      setStep('qualify');
-    }
-  };
+        try {
+            const response = await fetch('/api/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: state.email, firstName: state.firstName }),
+            });
 
-  const handleAudienceSelect = (audience: string) => {
-    const finalFormData = new FormData();
-    finalFormData.append('firstName', formData.firstName);
-    finalFormData.append('email', formData.email);
-    finalFormData.append('audience', audience);
-    startTransition(() => {
-        formAction(finalFormData);
-    });
-  };
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Une erreur est survenue.');
+            if (!data.subscriptionId) throw new Error("ID d'abonnement manquant.");
 
-  const QualificationStep = () => (
-    <motion.div
-      key="qualify"
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
-      transition={{ duration: 0.3 }}
-      className="flex flex-col items-center justify-center min-h-[220px]"
-    >
-      <h3 className="text-2xl font-bold text-foreground mb-3">Une dernière chose !</h3>
-      <p className="text-muted-foreground mb-8 text-center">Pour mieux vous connaître, quel profil vous correspond le plus ?</p>
-      <div className="flex flex-col md:flex-row gap-4 w-full">
-        <Button 
-          variant="outline" 
-          size="lg" 
-          className="w-full h-auto py-4 text-base justify-center" 
-          onClick={() => handleAudienceSelect('reconversion')}
-          disabled={isPending}
-        >
-          {isPending ? <Loader2 className="animate-spin" /> : <><RefreshCw className="mr-2" /> En reconversion</>}
-        </Button>
-        <Button 
-          variant="outline" 
-          size="lg" 
-          className="w-full h-auto py-4 text-base justify-center" 
-          onClick={() => handleAudienceSelect('entrepreneur')}
-          disabled={isPending}
-        >
-          {isPending ? <Loader2 className="animate-spin" /> : <><Rocket className="mr-2" /> Entrepreneur</>}
-        </Button>
-         <Button 
-          variant="outline" 
-          size="lg" 
-          className="w-full h-auto py-4 text-base justify-center" 
-          onClick={() => handleAudienceSelect('autre')}
-          disabled={isPending}
-        >
-          {isPending ? <Loader2 className="animate-spin" /> : <><HelpCircle className="mr-2" /> Autre</>}
-        </Button>
-      </div>
-    </motion.div>
-  );
+            dispatch({ type: 'SUBSCRIBE_STEP1_SUCCESS', payload: data.subscriptionId });
 
-  const InitialForm = () => (
-    <motion.div
-      key="form"
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20 }}
-      transition={{ duration: 0.3 }}
-    >
-      <h2 className="text-4xl font-bold text-foreground mb-3" dangerouslySetInnerHTML={{ __html: title }}></h2>
-      <p className="text-primary mb-8">{subtitle}</p>
-      <form ref={formRef} onSubmit={handleInitialSubmit} className="flex flex-col md:flex-row items-center justify-center gap-4">
-        <Input
-          type="text"
-          name="firstName"
-          placeholder={form.firstNamePlaceholder}
-          required
-          className="w-full md:w-1/3 px-4 py-3 border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:outline-none h-auto"
-        />
-        <Input
-          type="email"
-          name="email"
-          placeholder={form.emailPlaceholder}
-          required
-          className="w-full md:w-1/3 px-4 py-3 border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:outline-none h-auto"
-        />
-        <Button type="submit" variant="outline" className="w-full md:w-auto px-6 py-3 border-primary text-primary rounded-md hover:bg-primary/10 h-auto">
-          {form.buttonText} <ArrowRight />
-        </Button>
-      </form>
-      <p className="text-xs text-gray-400 mt-4">{note}</p>
-    </motion.div>
-  );
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+            dispatch({ type: 'SUBSCRIBE_ERROR', payload: errorMessage });
+            toast({ title: "Erreur d'inscription", description: errorMessage, variant: 'destructive' });
+        }
+    };
 
-  const SuccessMessage = () => (
-     <motion.div
-        key="success"
-        initial={{ opacity: 0, y: -20, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: "easeInOut" }}
-        className="flex flex-col items-center justify-center min-h-[220px]"
-      >
-        <CheckCircle2 className="w-24 h-24 text-green-500 mb-6" />
-        <h3 className="text-2xl font-bold text-foreground mb-2">Inscription réussie !</h3>
-        <p className="text-muted-foreground">{state.message}</p>
-      </motion.div>
-  );
+    const handleProfileSelect = async (tag: string) => {
+        if (!state.subscriptionId) return;
+        dispatch({ type: 'TAG_UPDATE_START' });
 
-  return (
-    <section id="newsletter-cta" className="bg-primary py-24 px-4">
-      <div className="max-w-3xl mx-auto text-center bg-white p-12 rounded-lg shadow-xl overflow-hidden">
-        <AnimatePresence mode="wait">
-          {step === 'initial' && <InitialForm />}
-          {step === 'qualify' && <QualificationStep />}
-          {step ==='success' && <SuccessMessage />}
-        </AnimatePresence>
-      </div>
-    </section>
-  );
+        try {
+            const response = await fetch('/api/subscribe', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ subscriptionId: state.subscriptionId, tag }),
+            });
+
+            if (!response.ok) throw new Error((await response.json()).error || 'Impossible de mettre à jour.');
+            
+            toast({ title: "Profil mis à jour !", description: "Merci ! Vous recevrez du contenu adapté." });
+            dispatch({ type: 'TAG_UPDATE_SUCCESS' });
+
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue';
+            dispatch({ type: 'SUBSCRIBE_ERROR', payload: errorMessage });
+            toast({ title: "Erreur de mise à jour", description: errorMessage, variant: 'destructive' });
+        }
+    };
+
+    return (
+        <>
+            {showConfetti && (
+                <div className="fixed inset-0 z-50 pointer-events-none">
+                    <Confetti
+                        width={width}
+                        height={height}
+                        recycle={false}
+                        numberOfPieces={500}
+                    />
+                </div>
+            )}
+            <section className="py-20 bg-gray-50 dark:bg-gray-800">
+                <div className="container mx-auto px-4 text-center">
+                    <h2 className="text-3xl font-bold mb-4 text-gray-800 dark:text-white">
+                        {state.formStep === 1 ? "Pas encore prêt à plonger ?" : "Merci ! Une dernière chose..."}
+                    </h2>
+                    <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
+                        {state.formStep === 1 
+                            ? "Abonnez-vous à notre newsletter pour recevoir des conseils de carrière et des mises à jour."
+                            : "Pour personnaliser votre expérience, dites-nous qui vous êtes :"}
+                    </p>
+
+                    {state.formStep === 1 ? (
+                        <form onSubmit={handleSubmitStep1} className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
+                            <Input type="text" placeholder="Votre prénom" value={state.firstName} onChange={(e) => dispatch({ type: 'SET_FIELD', payload: { field: 'firstName', value: e.target.value } })} disabled={state.loading} required />
+                            <Input type="email" placeholder="Votre adresse e-mail" value={state.email} onChange={(e) => dispatch({ type: 'SET_FIELD', payload: { field: 'email', value: e.target.value } })} disabled={state.loading} required />
+                            <Button type="submit" disabled={state.loading || !state.email || !state.firstName}>
+                                {state.loading ? '...' : "S'abonner"}
+                            </Button>
+                        </form>
+                    ) : (
+                        <div className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto justify-center">
+                            <Button onClick={() => handleProfileSelect('entrepreneur')} disabled={state.loading}>{state.loading ? '...' : 'Entrepreneur'}</Button>
+                            <Button onClick={() => handleProfileSelect('reconversion')} disabled={state.loading}>{state.loading ? '...' : 'En Reconversion'}</Button>
+                            <Button onClick={() => handleProfileSelect('autre')} disabled={state.loading}>{state.loading ? '...' : 'Autre'}</Button>
+                        </div>
+                    )}
+                    
+                    {state.error && <p className="text-red-500 mt-4">{state.error}</p>}
+                </div>
+            </section>
+        </>
+    );
 }

@@ -2,6 +2,25 @@
 
 Ce fichier suit les changements majeurs apportés à l'application. Il sert de mémoire pour nos sessions de développement.
 
+## Session du 24/11/2025
+
+### Amélioration de la Génération de PDF et des Notifications par E-mail
+
+-   **Refonte de la Génération de PDF :**
+    -   Remplacement de la bibliothèque de génération de PDF par `pdfmake` pour un contrôle accru sur le design et la mise en page.
+    -   Ajout de la police de caractères `Roboto` pour une apparence plus professionnelle.
+    -   Mise en place d'un système de styles (titres, paragraphes, en-têtes) pour améliorer la lisibilité et le contraste, corrigeant les problèmes de chevauchement de texte.
+    -   Implémentation d'une fonction pour nettoyer le contenu en supprimant les crochets `[]`.
+
+-   **Mise à jour du Template d'E-mail :**
+    -   Restauration et amélioration du corps de l'e-mail envoyé à l'utilisateur pour qu'il soit plus engageant et personnalisé.
+    -   Utilisation d'HTML et d'emojis pour une meilleure présentation visuelle.
+    -   Ajout d'un bouton d'appel à l'action clair (`Réserver ma consultation gratuite`) redirigeant vers Calendly.
+    -   Personnalisation de l'e-mail avec le prénom de l'utilisateur.
+
+-   **Gestion de Branches Git :**
+    -   Synchronisation avec le dépôt distant (`git fetch`) et basculement entre différentes branches de fonctionnalités (`git checkout`).
+
 ## Session du 23/11/2025
 
 ### Amélioration majeure de la génération de rapports
