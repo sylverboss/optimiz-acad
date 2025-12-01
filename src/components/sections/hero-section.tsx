@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ArrowRight, Check, Star, GraduationCap, Rocket, Lightbulb, Trophy, Target } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { content } from '@/lib/content';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import Confetti from 'react-confetti';
@@ -17,6 +17,8 @@ export default function HeroSection() {
   const [index, setIndex] = useState(0);
   const [email, setEmail] = useState('');
   const [showConfetti, setShowConfetti] = useState(false);
+  const [confettiOrigin, setConfettiOrigin] = useState({ x: 0, y: 0 });
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const { width, height } = useWindowSize();
   const router = useRouter();
 
@@ -29,7 +31,14 @@ export default function HeroSection() {
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (email) {
+    if (email && buttonRef.current) {
+      // Get button position for confetti origin
+      const rect = buttonRef.current.getBoundingClientRect();
+      setConfettiOrigin({
+        x: (rect.left + rect.width / 2) / width,
+        y: (rect.top + rect.height / 2) / height,
+      });
+
       // Activate confetti effect
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 5000);
@@ -49,7 +58,16 @@ export default function HeroSection() {
             width={width}
             height={height}
             recycle={false}
-            numberOfPieces={500}
+            numberOfPieces={300}
+            confettiSource={{
+              x: confettiOrigin.x * width,
+              y: confettiOrigin.y * height,
+              w: 10,
+              h: 10,
+            }}
+            initialVelocityX={15}
+            initialVelocityY={20}
+            gravity={0.3}
           />
         </div>
       )}
@@ -118,7 +136,7 @@ export default function HeroSection() {
                 required
                 className="w-full px-4 py-4 border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:outline-none text-base h-auto"
               />
-              <Button type="submit" size="lg" className="w-full px-6 py-4 rounded-xl text-base h-auto shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+              <Button ref={buttonRef} type="submit" size="lg" className="w-full px-6 py-4 rounded-xl text-base h-auto shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                 <span className="mr-2">{String(cta.buttonText)}</span>
                 <ArrowRight className="w-5 h-5" />
               </Button>
