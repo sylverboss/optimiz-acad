@@ -113,39 +113,55 @@ export function repairJSON(jsonString: string): RepairResult {
             repairs
         };
     } catch (error: any) {
-        // === NIVEAU 4: Réparation ciblée basée sur l'erreur === //
-        const errorMatch = error.message.match(/position (\d+)/);
-        
-        if (errorMatch) {
+        // === NIVEAU 4: Réparation itérative basée sur l'erreur === //
+        let maxAttempts = 10; // Limiter le nombre de tentatives
+        let currentAttempt = 0;
+        let lastError = error;
+
+        while (currentAttempt < maxAttempts) {
+            const errorMatch = lastError.message.match(/position (\d+)/);
+
+            if (!errorMatch) {
+                break; // Pas de position d'erreur, on ne peut pas réparer
+            }
+
             const errorPos = parseInt(errorMatch[1]);
+            console.log(`[JSON REPAIR] Attempt ${currentAttempt + 1}/${maxAttempts} at position ${errorPos}`);
+
+            const beforeRepair = repaired;
             repaired = repairAtPosition(repaired, errorPos);
-            repairs.push(`Attempted repair at position ${errorPos}`);
-            
+
+            // Si aucune modification n'a été faite, arrêter
+            if (repaired === beforeRepair) {
+                console.log('[JSON REPAIR] No changes made, stopping iterations');
+                break;
+            }
+
+            repairs.push(`Repair attempt ${currentAttempt + 1} at position ${errorPos}`);
+
             try {
                 JSON.parse(repaired);
+                console.log(`[JSON REPAIR] ✅ Success after ${currentAttempt + 1} attempts`);
                 return {
                     success: true,
                     repaired,
                     original,
                     repairs
                 };
-            } catch (finalError: any) {
-                return {
-                    success: false,
-                    repaired,
-                    original,
-                    repairs,
-                    error: finalError.message
-                };
+            } catch (nextError: any) {
+                lastError = nextError;
+                currentAttempt++;
             }
         }
 
+        // Échec après toutes les tentatives
+        console.error('[JSON REPAIR] ❌ Failed after', currentAttempt, 'attempts');
         return {
             success: false,
             repaired,
             original,
             repairs,
-            error: error.message
+            error: lastError.message
         };
     }
 }
@@ -203,12 +219,39 @@ function repairAtPosition(json: string, position: number): string {
     const atPos = json[position];
     const after = json.substring(position + 1);
 
+    // Stratégie 0: Chercher un contexte plus large autour de la position
+    const contextStart = Math.max(0, position - 50);
+    const contextEnd = Math.min(json.length, position + 50);
+    const context = json.substring(contextStart, contextEnd);
+
+    console.log('[JSON REPAIR] Context around position', position, ':', context);
+    console.log('[JSON REPAIR] Character at position:', atPos, '(code:', atPos?.charCodeAt(0), ')');
+
     // Stratégie 1: Guillemet manquant avant :
     if (atPos === ':' && !before.trimEnd().endsWith('"')) {
         const wordMatch = before.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);
         if (wordMatch) {
             const word = wordMatch[1];
+            console.log('[JSON REPAIR] Adding quotes around key:', word);
             return before.slice(0, -word.length) + '"' + word + '"' + atPos + after;
+        }
+    }
+
+    // Stratégie 1b: Clé avec espaces ou caractères spéciaux sans guillemets
+    const keyWithSpaceMatch = before.match(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_\s]*)$/);
+    if (keyWithSpaceMatch && after.startsWith(':')) {
+        const key = keyWithSpaceMatch[2].trim();
+        console.log('[JSON REPAIR] Adding quotes around key with spaces:', key);
+        return before.slice(0, -keyWithSpaceMatch[2].length) + '"' + key + '"' + atPos + after;
+    }
+
+    // Stratégie 1c: Détecter si on est juste après { ou , et avant un mot sans guillemets
+    if ((before.trimEnd().endsWith('{') || before.trimEnd().endsWith(',')) && /^[a-zA-Z_]/.test(atPos)) {
+        const keyMatch = (atPos + after).match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*:/);
+        if (keyMatch) {
+            const key = keyMatch[1];
+            console.log('[JSON REPAIR] Found unquoted key:', key);
+            return before + '"' + key + '":' + after.substring(key.length + 1);
         }
     }
 
@@ -216,23 +259,33 @@ function repairAtPosition(json: string, position: number): string {
     if (before.endsWith(':') && atPos !== '"' && atPos !== '{' && atPos !== '[' && atPos !== 't' && atPos !== 'f' && atPos !== 'n' && !/\d/.test(atPos)) {
         const valueMatch = after.match(/^([^,}\]]+)/);
         if (valueMatch) {
+            console.log('[JSON REPAIR] Adding quotes around value:', valueMatch[1].trim());
             return before + '"' + valueMatch[1].trim() + '"' + after.substring(valueMatch[1].length);
         }
     }
 
-    // Stratégie 3: Clé sans guillemets
+    // Stratégie 3: Clé sans guillemets (pattern complet)
     const keyMatch = json.substring(position).match(/^([a-zA-Z_][a-zA-Z0-9_]*):/);
     if (keyMatch) {
+        console.log('[JSON REPAIR] Quoting key:', keyMatch[1]);
         return before + '"' + keyMatch[1] + '":' + after.substring(keyMatch[1].length + 1);
     }
 
     // Stratégie 4: Virgule manquante
-    if ((before.endsWith('}') || before.endsWith(']') || before.endsWith('"')) && 
+    if ((before.endsWith('}') || before.endsWith(']') || before.endsWith('"')) &&
         (atPos === '"' || atPos === '{' || atPos === '[')) {
+        console.log('[JSON REPAIR] Adding missing comma');
         return before + ',' + atPos + after;
     }
 
+    // Stratégie 5: Caractère invalide, essayer de le sauter
+    if (atPos && !/[\w"{}[\]:,\s]/.test(atPos)) {
+        console.log('[JSON REPAIR] Removing invalid character:', atPos);
+        return before + after;
+    }
+
     // Pas de réparation évidente, retourner tel quel
+    console.log('[JSON REPAIR] No obvious repair found at position', position);
     return json;
 }
 
