@@ -26,7 +26,14 @@ export default function HeroSection() {
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (email) {
-      router.push(`/career-assessment?email=${encodeURIComponent(email)}`);
+      // Activate confetti effect
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 5000);
+
+      // Navigate to career assessment after a short delay to show confetti
+      setTimeout(() => {
+        router.push(`/career-assessment?email=${encodeURIComponent(email)}`);
+      }, 800);
     }
   };
 
