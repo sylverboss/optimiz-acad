@@ -58,19 +58,20 @@ export default function HeroSection() {
             width={width}
             height={height}
             recycle={false}
-            numberOfPieces={150}
+            numberOfPieces={120}
             confettiSource={{
               x: confettiOrigin.x,
               y: confettiOrigin.y,
-              w: 10,
-              h: 10,
+              w: 5,
+              h: 5,
             }}
-            initialVelocityX={12}
-            initialVelocityY={25}
-            gravity={0.2}
+            initialVelocityX={{ min: -15, max: 15 }}
+            initialVelocityY={{ min: -20, max: 5 }}
+            gravity={0.3}
             colors={['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981']}
             wind={0}
-            friction={0.99}
+            friction={0.98}
+            tweenDuration={100}
           />
         </div>
       )}
