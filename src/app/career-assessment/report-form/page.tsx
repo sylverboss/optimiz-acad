@@ -248,7 +248,14 @@ export default function ReportPage() {
                                     <Input type="email" placeholder="votre@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="mt-1"/>
                                 </div>
                                 <Button type="submit" disabled={isSubmitting} size="lg" className="w-full bg-brand-blue hover:bg-blue-700">
-                                    {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Recevoir mon rapport complet'}
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                            <span>Génération en cours...</span>
+                                        </>
+                                    ) : (
+                                        'Générez mon rapport'
+                                    )}
                                 </Button>
                                 {submitError && <p className="text-sm text-red-600 text-center mt-2">{submitError}</p>}
                             </form>

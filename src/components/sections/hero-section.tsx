@@ -3,7 +3,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowRight, Check, Star, GraduationCap, Rocket, Lightbulb, Trophy, Target } from 'lucide-react';
+import { ArrowRight, Check, Star, GraduationCap, Rocket, Lightbulb, Trophy, Target, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { content } from '@/lib/content';
 import { useState, useEffect, useRef } from 'react';
@@ -16,6 +16,7 @@ export default function HeroSection() {
   const { badge, title, rotatingTitle, subtitle, listItems, cta, image } = content.hero;
   const [index, setIndex] = useState(0);
   const [email, setEmail] = useState('');
+  const [isNavigating, setIsNavigating] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiOrigin, setConfettiOrigin] = useState({ x: 0, y: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -39,14 +40,15 @@ export default function HeroSection() {
         y: rect.top + rect.height / 2,
       });
 
-      // Activate confetti effect
+      // Activate confetti effect and navigation state
       setShowConfetti(true);
+      setIsNavigating(true);
       setTimeout(() => setShowConfetti(false), 2500);
 
-      // Navigate to career assessment after showing confetti
+      // Navigate to career assessment with reduced delay
       setTimeout(() => {
         router.push(`/career-assessment?email=${encodeURIComponent(email)}`);
-      }, 1500);
+      }, 800);
     }
   };
 
@@ -140,9 +142,18 @@ export default function HeroSection() {
                 required
                 className="w-full px-4 py-4 border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:outline-none text-base h-auto"
               />
-              <Button ref={buttonRef} type="submit" size="lg" className="w-full px-6 py-4 rounded-xl text-base h-auto shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-                <span className="mr-2">{String(cta.buttonText)}</span>
-                <ArrowRight className="w-5 h-5" />
+              <Button ref={buttonRef} type="submit" size="lg" disabled={isNavigating} className="w-full px-6 py-4 rounded-xl text-base h-auto shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                {isNavigating ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    <span>Chargement...</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="mr-2">{String(cta.buttonText)}</span>
+                    <ArrowRight className="w-5 h-5" />
+                  </>
+                )}
               </Button>
             </form>
             <p className="text-xs text-muted-foreground mt-3 opacity-75">{String(cta.subtext)}</p>
