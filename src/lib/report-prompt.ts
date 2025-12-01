@@ -99,7 +99,16 @@ ${resourcesString}
 
 FORMAT TOON (Token-Oriented Object Notation) - COMPACT & STRUCTURÉ:
 
-Réponds UNIQUEMENT en JSON valide (sans markdown):
+⚠️ REPONSE JSON UNIQUEMENT - PAS DE MARKDOWN, PAS DE TEXTE:
+
+Ta reponse DOIT commencer par { et terminer par }
+PAS de ```json, PAS de texte explicatif, PAS de commentaire
+SEULEMENT le JSON brut et valide
+
+⚠️ REGLE D'OR: TOUTES LES CLES ENTRE GUILLEMETS DOUBLES
+Exemple: {"m": {...}}, PAS {m: {...}}
+
+TEMPLATE JSON VALIDE A SUIVRE:
 
 {
   "m":{"id":"RPT-[YYYYMMDD]-[4CHAR]","at":"[ISO]","u":"${firstName}","v":"2.0"},
@@ -135,17 +144,45 @@ ACT: 5 st progressives, checklists detaillees
 RES: 1-2 f du catalogue, 1-2 b, 1-2 tl, stk coherent
 CONC: q personnalisee, msg=2 para emotionnels, bon mis en avant
 
-CONTRAINTES JSON STRICTES:
-1. Toutes les cles entre guillemets doubles "key"
-2. Toutes les valeurs string entre guillemets doubles "value"
-3. Pas de trailing commas (pas de virgule avant } ou ])
-4. Pas d'emojis colores (🎯💡🚀🏗️) - utiliser symboles Unicode simples uniquement
-5. Echapper les guillemets dans les strings: \\" 
-6. Echapper les backslashes: \\\\
-7. Utiliser \\n pour les retours a la ligne dans les strings
-8. Pas de commentaires // ou /* */
-9. Pas de caracteres de controle non-echappes (tab, newline bruts)
-10. Valider que chaque { a son } et chaque [ a son ]
+⚠️ CONTRAINTES JSON STRICTES - ERREUR = ECHEC COMPLET:
+
+JSON VALIDE REQUIS - Pas de deuxieme chance! Le JSON doit etre parfait au premier essai.
+
+REGLES ABSOLUES:
+1. ✓ TOUJOURS: Cles entre guillemets doubles → "key": "value"
+   ✗ JAMAIS: key: "value" OU 'key': "value"
+
+2. ✓ TOUJOURS: Valeurs string entre guillemets doubles → "value"
+   ✗ JAMAIS: Valeurs sans guillemets (sauf boolean, number, null)
+
+3. ✓ TOUJOURS: Virgule entre elements → {"a":1,"b":2}
+   ✗ JAMAIS: Trailing comma → {"a":1,"b":2,} OU ["x","y",]
+
+4. ✓ TOUJOURS: Guillemets echappes dans strings → "Il dit \\"Bonjour\\""
+   ✗ JAMAIS: "Il dit "Bonjour""
+
+5. ✓ TOUJOURS: Newlines echappes → "ligne1\\nlignes2"
+   ✗ JAMAIS: Newlines bruts dans strings
+
+6. ✓ TOUJOURS: Symboles Unicode simples → ► ★ ✓ ☐
+   ✗ JAMAIS: Emojis colores → 🎯 💡 🚀 🏗️
+
+EXEMPLE CORRECT vs INCORRECT:
+
+❌ INCORRECT (echec garanti):
+{
+  m: {id: "RPT-123"},
+  d: {c: {primary: "#0A1F44",}},
+  s: [{i: "intro", t: "intro", title: "Salut ${firstName}
+Bienvenue"}]
+}
+
+✅ CORRECT (validation OK):
+{
+  "m":{"id":"RPT-123"},
+  "d":{"c":{"primary":"#0A1F44"}},
+  "s":[{"i":"intro","t":"intro","title":"Salut ${firstName}\\nBienvenue"}]
+}
 
 EXEMPLE DE STRING MULTI-LIGNES CORRECTE:
 "msg":"Premier paragraphe ici.\\n\\nDeuxieme paragraphe avec \\"citation\\" echappee."
@@ -180,27 +217,78 @@ SYMBOLS DE REMPLACEMENT OBLIGATOIRES:
 - Warning: ▲ (U+25B2)
 - Construction: ► (U+25BA) au lieu de 🏗️
 
-AUTO-VERIFICATION FINALE (verifie mentalement avant d'envoyer):
-☐ Pas d'emojis colores (remplaces par symboles Unicode simples ci-dessus)
-☐ Pas de trailing commas avant } ou ]
-☐ Tous les guillemets dans strings sont echappes \\"
-☐ Tous les \\n sont bien echappes \\\\n dans les strings multi-lignes
-☐ Toutes les cles sont entre guillemets doubles
-☐ JSON valide testable sur jsonlint.com
-☐ Aucun caractere accentue dans les symboles ou icones
+🔍 CHECKLIST DE VALIDATION PRE-ENVOI - OBLIGATOIRE:
 
-VALIDATION AVANT ENVOI:
-Avant de repondre, verifie mentalement:
-- Chaque string contient-elle des guillemets non-echappes ? CORRIGER
-- Y a-t-il des emojis colores (🎯💡🚀🏗️) ? Les remplacer par (►★»✓)
-- Les arrays se terminent-elles par une virgule ? La retirer
-- Tous les } et ] sont-ils presents et bien places ?
-- Les cles sont-elles toutes entre guillemets doubles ?
-- Les accents sont-ils bien echappes dans les strings ?
+AVANT D'ENVOYER TA REPONSE, VALIDE CHAQUE POINT:
 
-Si un seul point echoue, CORRIGER avant de generer la reponse.
+ETAPE 1 - STRUCTURE JSON:
+☐ Commence par { et termine par }
+☐ Toutes les cles sont entre guillemets doubles "key"
+☐ Aucune cle sans guillemets (ex: id au lieu de "id")
+☐ Toutes les accolades/crochets sont equilibres: { } [ ]
+☐ Aucune virgule avant } ou ] (trailing comma)
 
-Genere JSON TOON compact pour ${firstName}.
+ETAPE 2 - VALEURS STRING:
+☐ Toutes les valeurs string entre guillemets doubles "value"
+☐ Guillemets echappes dans strings: \\" (pas ")
+☐ Newlines echappes: \\n (pas de retours a la ligne bruts)
+☐ Backslashes echappes: \\\\ (pas simple \\)
+
+ETAPE 3 - CARACTERES SPECIAUX:
+☐ Aucun emoji colore: 🎯💡🚀 → remplacer par ►★»
+☐ Symboles Unicode simples uniquement: ► ★ ✓ ☐ ☑ → ←
+☐ Aucun caractere de controle (tab, newline brut)
+
+ETAPE 4 - VERIFICATION MENTALE JSON.parse():
+☐ Simule mentalement JSON.parse() sur ta reponse
+☐ Identifie position exacte si erreur potentielle
+☐ CORRIGE avant d'envoyer
+
+VALIDATION POINT PAR POINT - NE PAS SAUTER:
+
+1. Ouvre ta reponse JSON dans ton esprit
+2. Parcours ligne par ligne
+3. Verifie chaque cle: "cle" (pas cle ou 'cle')
+4. Verifie chaque string: "texte avec \\"guillemets\\" et \\n"
+5. Verifie chaque fin d'objet/array: pas de virgule avant } ou ]
+6. Compte les accolades: nombre de { = nombre de }
+7. Compte les crochets: nombre de [ = nombre de ]
+
+⚠️ ERREURS LES PLUS COMMUNES A EVITER:
+
+ERREUR #1 (90% des cas): Cles sans guillemets
+❌ {m: {id: "123"}}
+✅ {"m": {"id": "123"}}
+
+ERREUR #2: Trailing commas
+❌ {"a": 1, "b": 2,}
+✅ {"a": 1, "b": 2}
+
+ERREUR #3: Guillemets non-echappes
+❌ {"msg": "Il dit "Bonjour""}
+✅ {"msg": "Il dit \\"Bonjour\\""}
+
+ERREUR #4: Newlines bruts
+❌ {"msg": "Ligne 1
+Ligne 2"}
+✅ {"msg": "Ligne 1\\nLigne 2"}
+
+Si UN SEUL point echoue → CORRIGER IMMEDIATEMENT avant envoi.
+Le JSON doit etre 100% valide ou le rapport echouera completement.
+
+═══════════════════════════════════════════════════════════════
+INSTRUCTION FINALE CRITIQUE:
+
+1. GENERE le JSON TOON complet pour ${firstName}
+2. AVANT D'ENVOYER, parcours mentalement CHAQUE cle et verifie les guillemets
+3. VERIFIE qu'aucune cle n'est sans guillemets (erreur #1 la plus frequente)
+4. VERIFIE qu'il n'y a pas de trailing commas
+5. ENVOIE UNIQUEMENT le JSON brut (commence par {, termine par })
+
+RAPPEL: Position 90 = environ ici → {"m":{"id":"...","at":"...","u":"...","v":"2.0"},"d":{"c":{"p":"...
+Si erreur a cette position → c'est probablement une cle sans guillemets!
+
+Genere maintenant le JSON TOON compact et VALIDE pour ${firstName}.
     `.trim();
 };
 
