@@ -41,12 +41,12 @@ export default function HeroSection() {
 
       // Activate confetti effect
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
+      setTimeout(() => setShowConfetti(false), 3500);
 
-      // Navigate to career assessment after a short delay to show confetti
+      // Navigate to career assessment after showing confetti
       setTimeout(() => {
         router.push(`/career-assessment?email=${encodeURIComponent(email)}`);
-      }, 800);
+      }, 3000);
     }
   };
 
