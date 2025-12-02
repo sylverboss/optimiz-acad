@@ -1000,27 +1000,25 @@ function buildConclusionPage(section: any, report: CareerReportTOON): Content[] 
     return result;
 }
 
-// --- API Handler --- //
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    if (req.method !== 'POST') {
-        return res.status(405).json({ message: 'Method Not Allowed' });
-    }
-
-    const { email, firstName, selections } = req.body;
-
+// --- Background Report Generation Function --- //
+async function generateAndSendReport(
+    email: string,
+    firstName: string,
+    selections: Record<string, string>
+) {
     try {
         // --- Data Transformation --- //
         const userResponses = Object.entries(selections).map(([question, answer]) => ({
             question: question,
             answer: String(answer)
         }));
-        
+
         // 1. Generate LLM prompt
-        console.log('Generating prompt for', firstName);
+        console.log('[Background] Generating prompt for', firstName);
         const prompt = getQuizReportPrompt(userResponses, false, firstName);
 
         // 2. Get JSON report from LLM
-        console.log('Calling LLM API...');
+        console.log('[Background] Calling LLM API...');
         const llmResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
             method: "POST",
             headers: {
@@ -1047,44 +1045,43 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         reportJSONString = reportJSONString.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
 
         // 3. Validate and parse TOON JSON
-        console.log('Validating and parsing TOON JSON response...');
+        console.log('[Background] Validating and parsing TOON JSON response...');
         const validation = validateReportJSON(reportJSONString);
-        
+
         if (!validation.valid) {
-            console.error('JSON validation failed:', validation.error);
+            console.error('[Background] JSON validation failed:', validation.error);
             throw new Error(`Invalid JSON from LLM: ${validation.error}`);
         }
 
         // 4. Expand TOON compact format to full format if needed
         let report: CareerReportTOON;
         const isCompactTOON = validation.data.m && validation.data.d && validation.data.s;
-        
+
         if (isCompactTOON) {
-            console.log('Detected compact TOON format, expanding...');
+            console.log('[Background] Detected compact TOON format, expanding...');
             const toonConverter = await import('@/lib/toon-converter');
             report = toonConverter.expandTOON(validation.data);
-            
-            // Calculer les économies de tokens
+
             const savings = toonConverter.calculateTokenSavings(
                 reportJSONString,
                 JSON.stringify(report, null, 2)
             );
-            console.log(`Token savings: ${savings.savingsPercent}% (${savings.savings} chars saved)`);
+            console.log(`[Background] Token savings: ${savings.savingsPercent}% (${savings.savings} chars saved)`);
         } else {
-            console.log('Using full format directly');
+            console.log('[Background] Using full format directly');
             report = validation.data as CareerReportTOON;
         }
-        
-        console.log('Report parsed successfully');
+
+        console.log('[Background] Report parsed successfully');
 
         // 5. Create PDF from JSON TOON
-        console.log('Generating PDF...');
+        console.log('[Background] Generating PDF...');
         const pdfBuffer = await createPdfFromTOON(report);
         const pdfBase64 = pdfBuffer.toString('base64');
-        console.log('PDF generated successfully');
+        console.log('[Background] PDF generated successfully');
 
-        // 5. Send email to the user
-        console.log('Sending email to user...');
+        // 6. Send email to the user
+        console.log('[Background] Sending email to user...');
         await zeptoClient.sendMail({
             from: { address: FROM_EMAIL, name: "Optimiz Academy" },
             to: [{ email_address: { address: email, name: firstName } }],
@@ -1103,7 +1100,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                     </ul>
                     <p>Vous trouverez votre rapport en pièce jointe.</p>
                     <p style="margin-top: 30px;">
-                        <a href="${report.sections.find(s => s.type === 'conclusion')?.content.bonus.ctaUrl}" 
+                        <a href="${report.sections.find(s => s.type === 'conclusion')?.content.bonus.ctaUrl}"
                            style="background-color: ${report.design.colors.secondary}; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
                             📅 Réserver ma consultation gratuite
                         </a>
@@ -1120,11 +1117,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                 mime_type: 'application/pdf'
             }]
         });
-        console.log('Email sent to user');
+        console.log('[Background] Email sent to user');
 
-        // 6. Send notification email to the admin
+        // 7. Send notification email to the admin
         if (ADMIN_EMAIL) {
-            console.log('Sending notification to admin...');
+            console.log('[Background] Sending notification to admin...');
             await zeptoClient.sendMail({
                 from: { address: FROM_EMAIL, name: "Optimiz Academy Notification" },
                 to: [{ email_address: { address: ADMIN_EMAIL, name: "Admin" } }],
@@ -1166,17 +1163,48 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                     mime_type: 'application/pdf'
                 }]
             });
-            console.log('Notification sent to admin');
+            console.log('[Background] Notification sent to admin');
         }
 
-        res.status(200).json({ 
-            message: 'Report generated and sent successfully!',
-            reportId: report.meta.reportId
+        console.log(`[Background] ✅ Report generation completed successfully for ${email}`);
+    } catch (error) {
+        console.error(`[Background] ❌ Error generating report for ${email}:`, error);
+        // TODO: Implement error notification to admin
+        // You could send an email to admin about the failure
+    }
+}
+
+// --- API Handler --- //
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    if (req.method !== 'POST') {
+        return res.status(405).json({ message: 'Method Not Allowed' });
+    }
+
+    const { email, firstName, selections } = req.body;
+
+    // Validate input
+    if (!email || !firstName || !selections) {
+        return res.status(400).json({
+            message: 'Missing required fields: email, firstName, and selections are required'
+        });
+    }
+
+    try {
+        // Launch background report generation without waiting
+        console.log(`🚀 Launching background report generation for ${firstName} (${email})`);
+        generateAndSendReport(email, firstName, selections).catch((error) => {
+            console.error('[Background] Unhandled error in generateAndSendReport:', error);
+        });
+
+        // Return immediate success response to the client
+        res.status(200).json({
+            message: 'Report generation started! You will receive your report by email in a few minutes.',
+            status: 'processing'
         });
 
     } catch (error) {
         console.error("Error in generate-report API:", error);
-        res.status(500).json({ 
+        res.status(500).json({
             message: 'Internal Server Error',
             error: error instanceof Error ? error.message : 'Unknown error'
         });

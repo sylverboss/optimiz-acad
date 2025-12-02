@@ -174,9 +174,14 @@ export default function ReportPage() {
                 <Card className="w-full max-w-md text-center p-8 bg-white shadow-xl rounded-xl">
                     <MailCheck className="w-16 h-16 mx-auto text-green-500" />
                     <CardHeader>
-                        <CardTitle className="text-2xl font-display">Rapport envoyé !</CardTitle>
-                        <CardDescription className="mt-2 text-gray-600">Votre rapport complet est en route vers votre boîte de réception.</CardDescription>
+                        <CardTitle className="text-2xl font-display">Rapport en cours de génération !</CardTitle>
+                        <CardDescription className="mt-2 text-gray-600">
+                            Votre rapport premium est en cours de création. Vous le recevrez par email dans quelques minutes.
+                        </CardDescription>
                     </CardHeader>
+                    <CardContent className="text-sm text-gray-500">
+                        <p>Pensez à vérifier vos spams si vous ne le recevez pas dans les 5 prochaines minutes.</p>
+                    </CardContent>
                      <CardFooter className="flex justify-center pt-6">
                         <Link href="/" passHref>
                             <Button variant="outline">Retour à l'accueil</Button>
