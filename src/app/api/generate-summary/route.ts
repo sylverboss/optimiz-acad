@@ -59,7 +59,13 @@ export async function POST(req: NextRequest) {
 
         const response = await openrouter.chat.completions.create({
             model: process.env.OPENROUTER_MODEL_ID || "deepseek/deepseek-chat-v3.1",
-            messages: [{ role: "user", content: prompt }],
+            messages: [
+                {
+                    role: "system",
+                    content: "You are a career assessment expert. You MUST respond ONLY with valid JSON matching the requested schema. Do not include any other text, explanations, or refusals."
+                },
+                { role: "user", content: prompt }
+            ],
             response_format: {
                 type: "json_object",
                 schema: summarySchema
@@ -69,7 +75,31 @@ export async function POST(req: NextRequest) {
 
         // Clean markdown wrappers from LLM response
         let content = response.choices[0].message.content || "{}";
+        console.log('[generate-summary] Raw LLM response:', content.substring(0, 200));
+
         content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+
+        // Validate that content looks like JSON before parsing
+        if (!content.startsWith('{') && !content.startsWith('[')) {
+            console.error('[generate-summary] LLM returned non-JSON content:', content);
+
+            // Return a default fallback response
+            return NextResponse.json({
+                personalityType: "PROFILE",
+                title: "Votre Profil Unique",
+                description: "Votre analyse révèle un profil professionnel unique avec des forces et des domaines d'amélioration spécifiques. Continuez l'évaluation pour obtenir votre rapport complet personnalisé.",
+                strengths: [
+                    "Capacité d'adaptation aux changements",
+                    "Approche réfléchie des défis",
+                    "Potentiel de développement significatif"
+                ],
+                weaknesses: [
+                    "Zones d'amélioration à identifier",
+                    "Compétences à développer",
+                    "Opportunités de croissance à explorer"
+                ]
+            });
+        }
 
         const summary = JSON.parse(content);
 
