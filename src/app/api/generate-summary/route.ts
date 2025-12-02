@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { assessmentContent } from '@/lib/career-assessment-content';
 import { getQuizReportPrompt } from '@/lib/report-prompt';
+import { repairJSON, type RepairResult } from '@/lib/json-repair';
 
 const openrouter = new OpenAI({
     baseURL: "https://openrouter.ai/api/v1",
@@ -57,14 +58,17 @@ export async function POST(req: NextRequest) {
 
         const prompt = getQuizReportPrompt(userResponses as any[], true, answers.firstName); // true for summaryOnly
 
-        // 2-stage retry approach: try once, and if validation fails, feed error back to LLM
-        let content: string;
-        let attempt = 0;
+        // Hybrid approach: JSON Repair + Adaptive Temperature + Retry
+        let content: string = '';
+        let repairResult: RepairResult | null = null;
         const maxAttempts = 2;
 
-        while (attempt < maxAttempts) {
-            attempt++;
-            console.log(`[generate-summary] LLM attempt ${attempt}/${maxAttempts}`);
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            console.log(`[generate-summary] 🚀 LLM Attempt ${attempt}/${maxAttempts}`);
+
+            // Adaptive temperature: more strict on retry
+            const temperature = attempt === 1 ? 0.5 : 0.2;
+            console.log(`[generate-summary] Using temperature: ${temperature}`);
 
             const messages = attempt === 1
                 ? [
@@ -80,10 +84,10 @@ export async function POST(req: NextRequest) {
                         content: "You are a career assessment expert. You MUST respond ONLY with valid JSON matching the requested schema. Do not include any other text, explanations, or refusals."
                     },
                     { role: "user", content: prompt },
-                    { role: "assistant", content: content },
+                    { role: "assistant", content: "I will generate valid JSON with all keys in double quotes." },
                     {
                         role: "user",
-                        content: `Your previous response was not valid JSON. It started with: "${content.substring(0, 50)}..."\n\nPlease provide ONLY valid JSON matching the schema with these fields: personalityType, title, description, strengths (array), weaknesses (array). No explanations, no refusals, just JSON.`
+                        content: `CRITICAL: The previous JSON had errors. Format required: {"personalityType":"...","title":"..."}, NOT {personalityType:"..."} or with single quotes. Generate valid JSON now with fields: personalityType, title, description, strengths (array), weaknesses (array).`
                     }
                 ];
 
@@ -94,29 +98,34 @@ export async function POST(req: NextRequest) {
                     type: "json_object",
                     schema: summarySchema
                 },
-                temperature: 0.7,
+                temperature: temperature,
             });
 
-            // Clean markdown wrappers from LLM response
+            // Get raw response
             content = response.choices[0].message.content || "{}";
-            console.log(`[generate-summary] Attempt ${attempt} - Raw LLM response:`, content.substring(0, 200));
+            console.log(`[generate-summary] Attempt ${attempt} - First 200 chars:`, content.substring(0, 200));
 
-            content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+            // === JSON REPAIR === //
+            repairResult = repairJSON(content);
 
-            // Validate that content looks like JSON before parsing
-            if (content.startsWith('{') || content.startsWith('[')) {
+            if (repairResult.success) {
+                console.log('[generate-summary] ✅ JSON repaired:', repairResult.repairs.join(', '));
+                content = repairResult.repaired;
+
                 try {
                     const summary = JSON.parse(content);
                     // Validate required fields
                     if (summary.personalityType && summary.title && summary.description) {
-                        console.log(`[generate-summary] ✓ Valid JSON received on attempt ${attempt}`);
+                        console.log(`[generate-summary] ✅ Valid summary on attempt ${attempt}`);
                         return NextResponse.json(summary);
+                    } else {
+                        console.error(`[generate-summary] Missing required fields on attempt ${attempt}`);
                     }
                 } catch (parseError) {
-                    console.error(`[generate-summary] Attempt ${attempt} - JSON parse failed:`, parseError);
+                    console.error(`[generate-summary] Parse error on attempt ${attempt}:`, parseError);
                 }
             } else {
-                console.error(`[generate-summary] Attempt ${attempt} - LLM returned non-JSON content:`, content.substring(0, 100));
+                console.error(`[generate-summary] ❌ JSON repair failed on attempt ${attempt}:`, repairResult.error);
             }
 
             // If we've exhausted retries, return fallback
@@ -138,6 +147,8 @@ export async function POST(req: NextRequest) {
                     ]
                 });
             }
+
+            console.log(`[generate-summary] 🔄 Retrying with stricter prompt (attempt ${attempt + 1})...`);
         }
 
     } catch (error) {

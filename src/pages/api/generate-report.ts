@@ -4,6 +4,7 @@ import type { CareerReportTOON } from '@/lib/report-types';
 import PdfPrinter from 'pdfmake';
 import { TDocumentDefinitions, Content, Style } from 'pdfmake/interfaces';
 import { SendMailClient } from 'zeptomail';
+import { repairJSON, type RepairResult } from '@/lib/json-repair';
 
 // --- Environment Variables --- //
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
@@ -1182,25 +1183,28 @@ async function generateAndSendReport(
         console.log('[Background] Generating prompt for', firstName);
         const prompt = getQuizReportPrompt(userResponses, false, firstName);
 
-        // 2. Get JSON report from LLM (with retry on validation failure)
+        // 2. Get JSON report from LLM (with retry, adaptive temperature, and JSON repair)
         console.log('[Background] Calling LLM API...');
-        let reportJSONString: string;
+        let reportJSONString: string = '';
+        let repairResult: RepairResult | null = null;
         let validation: any;
-        let attempt = 0;
         const maxAttempts = 2;
 
-        while (attempt < maxAttempts) {
-            attempt++;
-            console.log(`[Background] LLM attempt ${attempt}/${maxAttempts}`);
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            console.log(`[Background] 🚀 LLM Attempt ${attempt}/${maxAttempts}`);
+
+            // Adaptive temperature: more strict on retry
+            const temperature = attempt === 1 ? 0.5 : 0.2;
+            console.log(`[Background] Using temperature: ${temperature}`);
 
             const messages = attempt === 1
                 ? [{ role: "user", content: prompt }]
                 : [
                     { role: "user", content: prompt },
-                    { role: "assistant", content: reportJSONString },
+                    { role: "assistant", content: "Je vais générer un JSON parfaitement valide avec TOUTES les clés entre guillemets doubles." },
                     {
                         role: "user",
-                        content: `The JSON you provided has validation errors: ${validation.error}\n\nPlease fix the JSON and return ONLY valid JSON matching the TOON format schema. Do not include any explanations or markdown wrappers.`
+                        content: `CRITIQUE: Le JSON précédent avait des erreurs (${validation.error}). CETTE FOIS, vérifie CHAQUE clé avant d'envoyer. Format requis: {"m":{"id":"..."}}, PAS {m:{id:"..."}}. Génère maintenant le JSON TOON complet et valide.`
                     }
                 ];
 
@@ -1213,7 +1217,7 @@ async function generateAndSendReport(
                 body: JSON.stringify({
                     model: OPENROUTER_MODEL_ID,
                     messages: messages,
-                    temperature: 0.7,
+                    temperature: temperature,
                     max_tokens: 16000
                 })
             });
@@ -1226,23 +1230,47 @@ async function generateAndSendReport(
             const llmData = await llmResponse.json();
             reportJSONString = llmData.choices[0].message.content;
 
-            // Clean potential markdown wrapper
-            reportJSONString = reportJSONString.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+            // === JSON REPAIR: 4-LEVEL SYSTEM === //
+            console.log('[Background] === JSON REPAIR START ===');
+            console.log('[Background] Original length:', reportJSONString.length);
+            console.log('[Background] First 200 chars:', reportJSONString.substring(0, 200));
 
-            // 3. Validate and parse TOON JSON
-            console.log('[Background] Validating and parsing TOON JSON response...');
-            validation = validateReportJSON(reportJSONString);
+            repairResult = repairJSON(reportJSONString);
 
-            if (validation.valid) {
-                console.log(`[Background] ✓ Valid JSON received on attempt ${attempt}`);
-                break;
-            } else {
-                console.error(`[Background] Attempt ${attempt} - JSON validation failed:`, validation.error);
-                if (attempt === maxAttempts) {
-                    throw new Error(`Invalid JSON from LLM after ${maxAttempts} attempts: ${validation.error}`);
+            if (repairResult.success) {
+                console.log('[Background] ✅ JSON repaired successfully on attempt', attempt);
+                console.log('[Background] Repairs applied:', repairResult.repairs.join(', '));
+                reportJSONString = repairResult.repaired;
+
+                // 3. Validate TOON JSON structure
+                console.log('[Background] Validating TOON JSON structure...');
+                validation = validateReportJSON(reportJSONString);
+
+                if (validation.valid) {
+                    console.log(`[Background] ✅ Valid TOON JSON on attempt ${attempt}`);
+                    break;
+                } else {
+                    console.error(`[Background] ❌ TOON validation failed on attempt ${attempt}:`, validation.error);
+                    if (attempt === maxAttempts) {
+                        throw new Error(`Invalid TOON JSON after ${maxAttempts} attempts: ${validation.error}`);
+                    }
                 }
+            } else {
+                // JSON repair failed
+                console.error(`[Background] ❌ JSON repair failed on attempt ${attempt}`);
+                console.error('[Background] Repairs attempted:', repairResult.repairs);
+                console.error('[Background] Final error:', repairResult.error);
+                console.error('[Background] First 500 chars of repaired:', repairResult.repaired.substring(0, 500));
+
+                if (attempt === maxAttempts) {
+                    throw new Error(`JSON repair failed after ${maxAttempts} attempts: ${repairResult.error}`);
+                }
+
+                console.log(`[Background] 🔄 Retrying with stricter prompt (attempt ${attempt + 1})...`);
             }
         }
+
+        console.log('[Background] === JSON REPAIR END ===');
 
         // 4. Expand TOON compact format to full format if needed
         let report: CareerReportTOON;
