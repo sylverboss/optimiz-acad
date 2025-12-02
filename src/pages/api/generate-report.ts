@@ -18,6 +18,18 @@ const zeptoClient = new SendMailClient({
     token: ZEPTOMAIL_TOKEN
 });
 
+// --- Helper: Nettoyer et formater les couleurs pour pdfmake --- //
+const formatColor = (hexColor: string | undefined): string => {
+    if (!hexColor) return '000000'; // Default to black if undefined
+    // Remove # if present
+    const cleaned = hexColor.replace('#', '').trim();
+    // Validate hex color (6 characters)
+    if (/^[0-9A-Fa-f]{6}$/.test(cleaned)) {
+        return cleaned;
+    }
+    return '000000'; // Fallback to black for invalid colors
+};
+
 // --- PDF Generation from JSON TOON --- //
 const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
     return new Promise((resolve, reject) => {
@@ -45,7 +57,7 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
                     font: 'Montserrat',
                     fontSize: 32,
                     bold: true,
-                    color: report.design.colors.primary.replace('#', ''),
+                    color: formatColor(report.design.colors.primary),
                     alignment: 'center',
                     margin: [0, 20, 0, 20]
                 },
@@ -53,14 +65,14 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
                     font: 'Montserrat',
                     fontSize: 24,
                     bold: true,
-                    color: report.design.colors.primary.replace('#', ''),
+                    color: formatColor(report.design.colors.primary),
                     margin: [0, 20, 0, 10]
                 },
                 subSectionTitle: {
                     font: 'Montserrat',
                     fontSize: 18,
                     bold: true,
-                    color: report.design.colors.secondary.replace('#', ''),
+                    color: formatColor(report.design.colors.secondary),
                     margin: [0, 15, 0, 8]
                 },
                 body: {
@@ -73,13 +85,13 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
                     font: 'OpenSans',
                     fontSize: 11,
                     bold: true,
-                    color: report.design.colors.accent.replace('#', '')
+                    color: formatColor(report.design.colors.accent)
                 },
                 quote: {
                     font: 'OpenSans',
                     fontSize: 13,
                     italics: true,
-                    color: report.design.colors.secondary.replace('#', ''),
+                    color: formatColor(report.design.colors.secondary),
                     alignment: 'center',
                     margin: [40, 15, 40, 15]
                 },
@@ -92,7 +104,7 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
                 small: {
                     font: 'OpenSans',
                     fontSize: 9,
-                    color: '#666666'
+                    color: '666666'
                 }
             };
 
@@ -182,13 +194,13 @@ const createPdfFromTOON = (report: CareerReportTOON): Promise<Buffer> => {
 
 function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
     try {
-        const primaryColor = report.design.colors.primary.replace('#', '');
-        const accentColor = report.design.colors.accent.replace('#', '');
-        
+        const primaryColor = formatColor(report.design.colors.primary);
+        const accentColor = formatColor(report.design.colors.accent);
+
         return [
             { text: content.logo || 'Optimiz Academy', style: 'small', alignment: 'center', margin: [0, 100, 0, 30] },
-        { 
-            text: content.mainTitle, 
+        {
+            text: content.mainTitle,
             font: 'Montserrat',
             fontSize: 36,
             bold: true,
@@ -196,8 +208,8 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
             alignment: 'center',
             margin: [0, 0, 0, 30]
         },
-        { 
-            text: content.archetype, 
+        {
+            text: content.archetype,
             font: 'Montserrat',
             fontSize: 20,
             italics: true,
@@ -205,21 +217,21 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
             alignment: 'center',
             margin: [0, 0, 0, 40]
         },
-        { 
-            text: content.userName, 
+        {
+            text: content.userName,
             font: 'Montserrat',
             fontSize: 28,
             bold: true,
             alignment: 'center',
             margin: [0, 0, 0, 80]
         },
-        { 
-            text: `Code: ${content.reportCode}`, 
+        {
+            text: `Code: ${content.reportCode}`,
             style: 'small',
             alignment: 'center'
         },
-        ...(content.confidential ? [{ 
-            text: '⚠️ Confidentiel', 
+        ...(content.confidential ? [{
+            text: 'Confidentiel',
             style: 'small',
             alignment: 'center',
             margin: [0, 5, 0, 0]
@@ -234,7 +246,8 @@ function buildCoverPage(content: any, report: CareerReportTOON): Content[] {
 function buildIntroPage(section: any, report: CareerReportTOON): Content[] {
     try {
         const content = section.content;
-        
+        const bgColor = formatColor(report.design.colors.background);
+
         return [
             { text: section.title || 'Introduction', style: 'pageTitle' },
             { text: content.msg || content.welcomeMessage || '', style: 'body', margin: [0, 0, 0, 20] },
@@ -243,46 +256,48 @@ function buildIntroPage(section: any, report: CareerReportTOON): Content[] {
                     widths: ['*', '*'],
                     body: [
                         [
-                            { 
+                            {
                                 text: [
-                                    { text: '🎯 Archétype\n', style: 'small' },
+                                    { text: 'Archetype\n', style: 'small' },
                                     { text: content.keyMetrics?.archetype || content.km?.arch || 'N/A', style: 'cardTitle' }
                                 ],
                                 border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                margin: [10, 10, 10, 10],
+                                fillColor: bgColor
                             },
-                            { 
+                            {
                                 text: [
-                                    { text: '💡 Super-pouvoirs\n', style: 'small' },
-                                    { text: `${content.keyMetrics?.superPowers || content.km?.sp || 4} identifiés`, style: 'cardTitle' }
+                                    { text: 'Super-pouvoirs\n', style: 'small' },
+                                    { text: `${content.keyMetrics?.superPowers || content.km?.sp || 4} identifies`, style: 'cardTitle' }
                                 ],
                                 border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                margin: [10, 10, 10, 10],
+                                fillColor: bgColor
                             }
                         ],
                         [
-                            { 
+                            {
                                 text: [
-                                    { text: '🚀 Pistes carrière\n', style: 'small' },
+                                    { text: 'Pistes carriere\n', style: 'small' },
                                     { text: `${content.keyMetrics?.careerTracks || content.km?.ct || 15}+`, style: 'cardTitle' }
                                 ],
                                 border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                margin: [10, 10, 10, 10],
+                                fillColor: bgColor
                             },
-                            { 
+                            {
                                 text: [
-                                    { text: '⚡ Score d\'autonomie\n', style: 'small' },
+                                    { text: 'Score d\'autonomie\n', style: 'small' },
                                     { text: `${content.keyMetrics?.autonomyScore || content.km?.as || 90}/100`, style: 'cardTitle' }
                                 ],
                                 border: [false, false, false, false],
-                                margin: [10, 10, 10, 10]
+                                margin: [10, 10, 10, 10],
+                                fillColor: bgColor
                             }
                         ]
                     ]
                 },
-                layout: {
-                    fillColor: report.design.colors.background
-                }
+                layout: 'noBorders'
             }
         ];
     } catch (error) {
@@ -294,35 +309,38 @@ function buildIntroPage(section: any, report: CareerReportTOON): Content[] {
 function buildPersonalityPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const secondaryColor = formatColor(report.design.colors.secondary);
+    const accentColor = formatColor(report.design.colors.accent);
+    const bgColor = formatColor(report.design.colors.background);
 
     result.push({ text: section.title, style: 'pageTitle' });
-    
+
     // Archétype
-    result.push({ 
-        text: content.archetype.name, 
+    result.push({
+        text: content.archetype.name,
         font: 'Montserrat',
         fontSize: 20,
         bold: true,
-        color: report.design.colors.secondary.replace('#', ''),
+        color: secondaryColor,
         alignment: 'center',
         margin: [0, 0, 0, 10]
     });
-    result.push({ 
-        text: content.archetype.description, 
+    result.push({
+        text: content.archetype.description,
         style: 'body',
         alignment: 'center',
         margin: [40, 0, 40, 20]
     });
 
     // Super-Pouvoirs
-    result.push({ text: '⚡ VOS SUPER-POUVOIRS', style: 'sectionTitle' });
-    
+    result.push({ text: 'VOS SUPER-POUVOIRS', style: 'sectionTitle' });
+
     (content.superPowers || []).forEach((power: any) => {
         result.push({
             stack: [
-                { 
-                    text: `${power.title || 'Super-pouvoir'} (${power.score || 90}%)`, 
-                    style: 'subSectionTitle' 
+                {
+                    text: `${power.title || 'Super-pouvoir'} (${power.score || 90}%)`,
+                    style: 'subSectionTitle'
                 },
                 {
                     canvas: [{
@@ -331,12 +349,12 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
                         y: 0,
                         w: (power.score || 90) * 4.5, // 450px max width
                         h: 8,
-                        color: report.design.colors.accent
+                        color: accentColor
                     }]
                 },
                 { text: power.description || '', style: 'body', margin: [0, 10, 0, 5] },
-                { 
-                    text: '💼 Applications concrètes:', 
+                {
+                    text: 'Applications concretes:',
                     style: 'small',
                     bold: true,
                     margin: [0, 5, 0, 2]
@@ -352,26 +370,26 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
     });
 
     // Zones de Croissance
-    result.push({ text: '🌱 ZONES DE CROISSANCE', style: 'sectionTitle', pageBreak: 'before' });
-    
+    result.push({ text: 'ZONES DE CROISSANCE', style: 'sectionTitle', pageBreak: 'before' });
+
     (content.growthZones || []).forEach((zone: any) => {
-        const impactColor = zone.impact === 'high' ? '#FF4444' : zone.impact === 'medium' ? '#FFB800' : '#4CAF50';
-        
+        const impactColor = zone.impact === 'high' ? 'FF4444' : zone.impact === 'medium' ? 'FFB800' : '4CAF50';
+
         result.push({
             table: {
                 widths: ['*', 80, 80],
                 body: [[
                     { text: zone.title, style: 'cardTitle', border: [false, false, false, false] },
-                    { 
+                    {
                         text: `Impact: ${zone.impact}`,
                         fontSize: 9,
                         color: impactColor,
                         border: [false, false, false, false]
                     },
-                    { 
+                    {
                         text: `Effort: ${zone.effort}`,
                         fontSize: 9,
-                        color: '#666666',
+                        color: '666666',
                         border: [false, false, false, false]
                     }
                 ]]
@@ -379,14 +397,14 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
             layout: 'noBorders',
             margin: [0, 0, 0, 5]
         });
-        
+
         result.push({ text: zone.description, style: 'body' });
         result.push({
             text: [
-                { text: '💡 Action immédiate: ', bold: true, fontSize: 10 },
+                { text: 'Action immediate: ', bold: true, fontSize: 10 },
                 { text: zone.actionTip, fontSize: 10 }
             ],
-            fillColor: report.design.colors.background,
+            fillColor: bgColor,
             margin: [10, 5, 10, 5]
         });
         result.push({ text: '', margin: [0, 0, 0, 15] });
@@ -398,11 +416,11 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
             widths: ['*'],
             body: [[{
                 text: [
-                    { text: '📍 Votre Situation Actuelle\n\n', bold: true, fontSize: 12 },
+                    { text: 'Votre Situation Actuelle\n\n', bold: true, fontSize: 12 },
                     { text: content.currentSituation, fontSize: 11 }
                 ],
                 border: [true, true, true, true],
-                borderColor: [report.design.colors.accent, report.design.colors.accent, report.design.colors.accent, report.design.colors.accent],
+                borderColor: [accentColor, accentColor, accentColor, accentColor],
                 margin: [10, 10, 10, 10]
             }]]
         }
@@ -414,28 +432,31 @@ function buildPersonalityPage(section: any, report: CareerReportTOON): Content[]
 function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const bgColor = formatColor(report.design.colors.background);
+    const secondaryColor = formatColor(report.design.colors.secondary);
 
     result.push({ text: section.title, style: 'pageTitle' });
 
     // Top 3 Matches
     if (content.topMatches && content.topMatches.length > 0) {
-        result.push({ text: '🏆 VOS 3 MEILLEURS MATCHS', style: 'sectionTitle' });
-        
+        result.push({ text: 'VOS 3 MEILLEURS MATCHS', style: 'sectionTitle' });
+
         const topMatchesTable = {
             table: {
                 widths: [30, '*', 60],
                 body: content.topMatches.map((match: any) => [
-                    { 
-                        text: match.rank === 1 ? '🥇' : match.rank === 2 ? '🥈' : '🥉',
+                    {
+                        text: match.rank === 1 ? '#1' : match.rank === 2 ? '#2' : '#3',
                         alignment: 'center',
-                        border: [false, false, false, false]
+                        border: [false, false, false, false],
+                        bold: true
                     },
-                    { 
+                    {
                         text: match.title || 'Poste',
                         style: 'cardTitle',
                         border: [false, false, false, false]
                     },
-                    { 
+                    {
                         text: `${match.matchScore || 95}%`,
                         style: 'highlight',
                         alignment: 'right',
@@ -444,13 +465,13 @@ function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
                 ])
             },
             layout: {
-                fillColor: report.design.colors.background,
+                fillColor: () => bgColor,
                 paddingTop: () => 8,
                 paddingBottom: () => 8
             },
             margin: [0, 0, 0, 20]
         };
-        
+
         result.push(topMatchesTable);
     }
 
@@ -459,11 +480,11 @@ function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
         if (catIndex > 0) {
             result.push({ text: '', pageBreak: 'before' });
         }
-        
-        result.push({ 
-            text: category.categoryName.toUpperCase(), 
+
+        result.push({
+            text: category.categoryName.toUpperCase(),
             style: 'sectionTitle',
-            color: (category.colorCode || report.design.colors.secondary).replace('#', '')
+            color: formatColor(category.colorCode || report.design.colors.secondary)
         });
 
         (category.careers || []).forEach((career: any) => {
@@ -535,6 +556,9 @@ function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
 function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const secondaryColor = formatColor(report.design.colors.secondary);
+    const accentColor = formatColor(report.design.colors.accent);
+    const bgColor = formatColor(report.design.colors.background);
 
     result.push({ text: section.title, style: 'pageTitle' });
 
@@ -542,9 +566,9 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
     result.push({
         columns: [
             { text: `Phase 1\n${content.timeline.phase1}`, alignment: 'center', fontSize: 10 },
-            { text: '▶', alignment: 'center', fontSize: 16, color: report.design.colors.secondary.replace('#', '') },
+            { text: '>', alignment: 'center', fontSize: 16, color: secondaryColor },
             { text: `Phase 2\n${content.timeline.phase2}`, alignment: 'center', fontSize: 10 },
-            { text: '▶', alignment: 'center', fontSize: 16, color: report.design.colors.secondary.replace('#', '') },
+            { text: '>', alignment: 'center', fontSize: 16, color: secondaryColor },
             { text: `Phase 3\n${content.timeline.phase3}`, alignment: 'center', fontSize: 10 }
         ],
         margin: [0, 0, 0, 30]
@@ -573,19 +597,19 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
             
             if (phaseSection.checklist && phaseSection.checklist.length > 0) {
                 result.push({
-                    ul: phaseSection.checklist.map((item: any) => `☐ ${item.item || item.i || item}`),
+                    ul: phaseSection.checklist.map((item: any) => `[ ] ${item.item || item.i || item}`),
                     style: 'body',
                     margin: [0, 5, 0, 10]
                 });
             }
 
             if (phaseSection.tools && Array.isArray(phaseSection.tools) && phaseSection.tools.length > 0) {
-                result.push({ text: 'Outils recommandés:', style: 'small', bold: true });
+                result.push({ text: 'Outils recommandes:', style: 'small', bold: true });
                 phaseSection.tools.forEach((tool: any) => {
                     const toolName = tool.name || tool.n || 'Outil';
                     const toolRating = tool.rating || tool.r || 3;
-                    const stars = '★'.repeat(toolRating) + '☆'.repeat(5 - toolRating);
-                    result.push({ text: `• ${toolName} (${stars})`, style: 'small', margin: [10, 2, 0, 2] });
+                    const stars = '*'.repeat(toolRating) + '-'.repeat(5 - toolRating);
+                    result.push({ text: `- ${toolName} (${stars})`, style: 'small', margin: [10, 2, 0, 2] });
                 });
             }
 
@@ -595,12 +619,12 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
                         widths: ['*'],
                         body: [[{
                             text: [
-                                { text: '💡 QUICK WIN: ', bold: true },
+                                { text: 'QUICK WIN: ', bold: true },
                                 { text: phaseSection.quickWin || phaseSection.qw }
                             ],
                             fontSize: 10,
                             border: [false, false, false, false],
-                            fillColor: report.design.colors.background,
+                            fillColor: bgColor,
                             margin: [10, 5, 10, 5]
                         }]]
                     },
@@ -612,8 +636,8 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
 
     // Score de productivité
     result.push({ text: '', pageBreak: 'before' });
-    result.push({ text: 'VOTRE SCORE DE PRODUCTIVITÉ', style: 'sectionTitle' });
-    
+    result.push({ text: 'VOTRE SCORE DE PRODUCTIVITE', style: 'sectionTitle' });
+
     result.push({
         table: {
             widths: [100, '*'],
@@ -629,7 +653,7 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
                                     y: 0,
                                     w: content.productivityScore.current * 3,
                                     h: 20,
-                                    color: '#CCCCCC'
+                                    color: 'CCCCCC'
                                 }]
                             },
                             { text: `${content.productivityScore.current}%`, fontSize: 12, bold: true, margin: [5, -18, 0, 0] }
@@ -648,7 +672,7 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
                                     y: 0,
                                     w: content.productivityScore.potential * 3,
                                     h: 20,
-                                    color: report.design.colors.accent
+                                    color: accentColor
                                 }]
                             },
                             { text: `${content.productivityScore.potential}%`, fontSize: 12, bold: true, margin: [5, -18, 0, 0] }
@@ -671,6 +695,8 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
 function buildActionPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const secondaryColor = formatColor(report.design.colors.secondary);
+    const bgColor = formatColor(report.design.colors.background);
 
     result.push({ text: section.title, style: 'pageTitle' });
 
@@ -679,14 +705,14 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
         columns: content.steps.slice(0, 5).map((step: any, index: number) => ({
             width: '*',
             stack: [
-                { 
-                    text: index < content.progressBar.current ? '☑' : '☐',
+                {
+                    text: index < content.progressBar.current ? '[X]' : '[ ]',
                     fontSize: 20,
                     alignment: 'center',
-                    color: report.design.colors.secondary.replace('#', '')
+                    color: secondaryColor
                 },
-                { 
-                    text: `ÉTAPE ${step.stepNumber || (index + 1)}`,
+                {
+                    text: `ETAPE ${step.stepNumber || (index + 1)}`,
                     fontSize: 8,
                     alignment: 'center',
                     margin: [0, 5, 0, 0]
@@ -709,26 +735,26 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
                 widths: ['*'],
                 body: [[{
                     stack: [
-                        { 
-                            text: `⚡ ÉTAPE ${stepNum} • ${step.title}`.toUpperCase(),
+                        {
+                            text: `ETAPE ${stepNum} - ${step.title}`.toUpperCase(),
                             style: 'subSectionTitle',
                             margin: [0, 0, 0, 5]
                         },
                         {
                             columns: [
-                                { text: [{ text: '⏱️ ', fontSize: 14 }, { text: step.timeRequired || 'À définir', style: 'small' }], width: '*' },
-                                { text: [{ text: '🎯 ', fontSize: 14 }, { text: step.objective || 'Objectif à définir', style: 'small' }], width: '*' }
+                                { text: [{ text: 'Temps: ', fontSize: 10, bold: true }, { text: step.timeRequired || 'A definir', style: 'small' }], width: '*' },
+                                { text: [{ text: 'Objectif: ', fontSize: 10, bold: true }, { text: step.objective || 'Objectif a definir', style: 'small' }], width: '*' }
                             ],
                             margin: [0, 0, 0, 10]
                         },
                         { text: step.description || '', style: 'body' },
-                        { text: '✅ CHECKLIST D\'ACTION:', bold: true, fontSize: 10, margin: [0, 10, 0, 5] },
+                        { text: 'CHECKLIST D\'ACTION:', bold: true, fontSize: 10, margin: [0, 10, 0, 5] },
                         {
-                            ul: (step.checklist || []).map((item: any) => `☐ ${item.item || item}`),
+                            ul: (step.checklist || []).map((item: any) => `[ ] ${item.item || item}`),
                             style: 'body'
                         },
                         ...(step.resources && Array.isArray(step.resources) && step.resources.length > 0 ? [
-                            { text: '📎 Ressources:', bold: true, fontSize: 10, margin: [0, 10, 0, 5] },
+                            { text: 'Ressources:', bold: true, fontSize: 10, margin: [0, 10, 0, 5] },
                             {
                                 ul: step.resources.map((res: any) => res.title || res.t || res),
                                 style: 'small'
@@ -736,7 +762,7 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
                         ] : [])
                     ],
                     border: [true, true, true, true],
-                    borderColor: [report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary],
+                    borderColor: [secondaryColor, secondaryColor, secondaryColor, secondaryColor],
                     margin: [15, 15, 15, 15]
                 }]]
             },
@@ -749,11 +775,11 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
         table: {
             widths: ['*'],
             body: [[{
-                text: `Progrès du Plan: ${content.progressBar.current}/${content.progressBar.total}`,
+                text: `Progres du Plan: ${content.progressBar.current}/${content.progressBar.total}`,
                 alignment: 'center',
                 fontSize: 12,
                 border: [false, false, false, false],
-                fillColor: report.design.colors.background,
+                fillColor: bgColor,
                 margin: [0, 10, 0, 10]
             }]]
         }
@@ -765,13 +791,16 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
 function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const secondaryColor = formatColor(report.design.colors.secondary);
+    const accentColor = formatColor(report.design.colors.accent);
+    const bgColor = formatColor(report.design.colors.background);
 
     result.push({ text: section.title, style: 'pageTitle' });
 
     // Formations
     if (content.formations && Array.isArray(content.formations) && content.formations.length > 0) {
-        result.push({ text: '📚 FORMATIONS OPTIMIZ ACADEMY', style: 'sectionTitle' });
-        
+        result.push({ text: 'FORMATIONS OPTIMIZ ACADEMY', style: 'sectionTitle' });
+
         content.formations.forEach((formation: any) => {
             result.push({
                 table: {
@@ -779,15 +808,15 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
                     body: [[{
                         stack: [
                             { text: formation.title, style: 'cardTitle', fontSize: 16, margin: [0, 0, 0, 5] },
-                            { 
-                                text: `⭐ Recommandé à ${formation.recommendationScore}% pour vous`,
+                            {
+                                text: `Recommande a ${formation.recommendationScore}% pour vous`,
                                 style: 'highlight',
                                 margin: [0, 0, 0, 10]
                             },
                             {
                                 text: [
-                                    { text: `${formation.price.original}€`, decoration: 'lineThrough', color: '#999999' },
-                                    { text: ` → ${formation.price.discounted}€ `, color: report.design.colors.accent.replace('#', ''), bold: true, fontSize: 14 },
+                                    { text: `${formation.price.original}€`, decoration: 'lineThrough', color: '999999' },
+                                    { text: ` -> ${formation.price.discounted}€ `, color: accentColor, bold: true, fontSize: 14 },
                                     { text: `(code: ${formation.promoCode})`, fontSize: 9 }
                                 ],
                                 margin: [0, 0, 0, 10]
@@ -801,7 +830,7 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
                             }
                         ],
                         border: [true, true, true, true],
-                        borderColor: [report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary],
+                        borderColor: [secondaryColor, secondaryColor, secondaryColor, secondaryColor],
                         margin: [15, 15, 15, 15]
                     }]]
                 },
@@ -812,8 +841,8 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
 
     // Livres
     if (content.books && Array.isArray(content.books) && content.books.length > 0) {
-        result.push({ text: '📖 LECTURES RECOMMANDÉES', style: 'sectionTitle', pageBreak: 'before' });
-        
+        result.push({ text: 'LECTURES RECOMMANDEES', style: 'sectionTitle', pageBreak: 'before' });
+
         content.books.forEach((book: any) => {
             result.push({
                 stack: [
@@ -827,7 +856,7 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
 
     // Outils
     if (content.tools && Array.isArray(content.tools) && content.tools.length > 0) {
-        result.push({ text: '🔧 OUTILS RECOMMANDÉS', style: 'sectionTitle' });
+        result.push({ text: 'OUTILS RECOMMANDES', style: 'sectionTitle' });
         
         content.tools.forEach((tool: any) => {
             result.push({
@@ -862,19 +891,19 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
                 widths: ['*'],
                 body: [[{
                     stack: [
-                        { text: '🎯 VOTRE STACK OPTIMAL', bold: true, fontSize: 14, margin: [0, 0, 0, 10] },
+                        { text: 'VOTRE STACK OPTIMAL', bold: true, fontSize: 14, margin: [0, 0, 0, 10] },
                         { text: content.optimalStack.tools.join(' + '), fontSize: 11, margin: [0, 0, 0, 10] },
                         {
                             columns: [
-                                { text: [{ text: '💸 Investissement: ', bold: true }, content.optimalStack.investment], width: '*' },
-                                { text: [{ text: '📈 ROI estimé: ', bold: true }, content.optimalStack.roi], width: '*' }
+                                { text: [{ text: 'Investissement: ', bold: true }, content.optimalStack.investment], width: '*' },
+                                { text: [{ text: 'ROI estime: ', bold: true }, content.optimalStack.roi], width: '*' }
                             ],
                             fontSize: 10
                         }
                     ],
-                    fillColor: report.design.colors.background,
+                    fillColor: bgColor,
                     border: [true, true, true, true],
-                    borderColor: [report.design.colors.accent, report.design.colors.accent, report.design.colors.accent, report.design.colors.accent],
+                    borderColor: [accentColor, accentColor, accentColor, accentColor],
                     margin: [15, 15, 15, 15]
                 }]]
             },
@@ -888,13 +917,17 @@ function buildResourcesPage(section: any, report: CareerReportTOON): Content[] {
 function buildConclusionPage(section: any, report: CareerReportTOON): Content[] {
     const content = section.content;
     const result: Content[] = [];
+    const primaryColor = formatColor(report.design.colors.primary);
+    const secondaryColor = formatColor(report.design.colors.secondary);
+    const accentColor = formatColor(report.design.colors.accent);
+    const bgColor = formatColor(report.design.colors.background);
 
-    result.push({ 
+    result.push({
         text: section.title,
         font: 'Montserrat',
         fontSize: 28,
         bold: true,
-        color: report.design.colors.primary.replace('#', ''),
+        color: primaryColor,
         alignment: 'center',
         margin: [0, 80, 0, 40]
     });
@@ -906,7 +939,7 @@ function buildConclusionPage(section: any, report: CareerReportTOON): Content[] 
                 text: content.inspirationalQuote,
                 style: 'quote',
                 border: [true, true, true, true],
-                borderColor: [report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary, report.design.colors.secondary],
+                borderColor: [secondaryColor, secondaryColor, secondaryColor, secondaryColor],
                 margin: [20, 20, 20, 20]
             }]]
         },
@@ -921,7 +954,7 @@ function buildConclusionPage(section: any, report: CareerReportTOON): Content[] 
             widths: ['*'],
             body: [[{
                 stack: [
-                    { text: '🎁 VOTRE BONUS EXCLUSIF', style: 'sectionTitle', alignment: 'center', margin: [0, 0, 0, 10] },
+                    { text: 'VOTRE BONUS EXCLUSIF', style: 'sectionTitle', alignment: 'center', margin: [0, 0, 0, 10] },
                     { text: content.bonus.title, fontSize: 16, bold: true, alignment: 'center', margin: [0, 0, 0, 5] },
                     { text: `Valeur: ${content.bonus.value}`, style: 'highlight', fontSize: 14, alignment: 'center', margin: [0, 0, 0, 15] },
                     {
@@ -934,8 +967,8 @@ function buildConclusionPage(section: any, report: CareerReportTOON): Content[] 
                         font: 'Montserrat',
                         fontSize: 14,
                         bold: true,
-                        color: '#FFFFFF',
-                        fillColor: report.design.colors.secondary,
+                        color: 'FFFFFF',
+                        fillColor: secondaryColor,
                         alignment: 'center',
                         margin: [60, 10, 60, 10]
                     },
@@ -944,12 +977,12 @@ function buildConclusionPage(section: any, report: CareerReportTOON): Content[] 
                         fontSize: 9,
                         alignment: 'center',
                         link: content.bonus.ctaUrl,
-                        color: report.design.colors.secondary.replace('#', '')
+                        color: secondaryColor
                     }
                 ],
                 border: [true, true, true, true],
-                borderColor: [report.design.colors.accent, report.design.colors.accent, report.design.colors.accent, report.design.colors.accent],
-                fillColor: report.design.colors.background,
+                borderColor: [accentColor, accentColor, accentColor, accentColor],
+                fillColor: bgColor,
                 margin: [20, 20, 20, 20]
             }]]
         }
