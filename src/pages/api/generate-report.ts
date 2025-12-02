@@ -1182,40 +1182,66 @@ async function generateAndSendReport(
         console.log('[Background] Generating prompt for', firstName);
         const prompt = getQuizReportPrompt(userResponses, false, firstName);
 
-        // 2. Get JSON report from LLM
+        // 2. Get JSON report from LLM (with retry on validation failure)
         console.log('[Background] Calling LLM API...');
-        const llmResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: {
-                "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                model: OPENROUTER_MODEL_ID,
-                messages: [{ role: "user", content: prompt }],
-                temperature: 0.7,
-                max_tokens: 16000
-            })
-        });
+        let reportJSONString: string;
+        let validation: any;
+        let attempt = 0;
+        const maxAttempts = 2;
 
-        if (!llmResponse.ok) {
-            const errorText = await llmResponse.text();
-            throw new Error(`OpenRouter API error: ${llmResponse.statusText} - ${errorText}`);
-        }
+        while (attempt < maxAttempts) {
+            attempt++;
+            console.log(`[Background] LLM attempt ${attempt}/${maxAttempts}`);
 
-        const llmData = await llmResponse.json();
-        let reportJSONString = llmData.choices[0].message.content;
+            const messages = attempt === 1
+                ? [{ role: "user", content: prompt }]
+                : [
+                    { role: "user", content: prompt },
+                    { role: "assistant", content: reportJSONString },
+                    {
+                        role: "user",
+                        content: `The JSON you provided has validation errors: ${validation.error}\n\nPlease fix the JSON and return ONLY valid JSON matching the TOON format schema. Do not include any explanations or markdown wrappers.`
+                    }
+                ];
 
-        // Clean potential markdown wrapper
-        reportJSONString = reportJSONString.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+            const llmResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    model: OPENROUTER_MODEL_ID,
+                    messages: messages,
+                    temperature: 0.7,
+                    max_tokens: 16000
+                })
+            });
 
-        // 3. Validate and parse TOON JSON
-        console.log('[Background] Validating and parsing TOON JSON response...');
-        const validation = validateReportJSON(reportJSONString);
+            if (!llmResponse.ok) {
+                const errorText = await llmResponse.text();
+                throw new Error(`OpenRouter API error: ${llmResponse.statusText} - ${errorText}`);
+            }
 
-        if (!validation.valid) {
-            console.error('[Background] JSON validation failed:', validation.error);
-            throw new Error(`Invalid JSON from LLM: ${validation.error}`);
+            const llmData = await llmResponse.json();
+            reportJSONString = llmData.choices[0].message.content;
+
+            // Clean potential markdown wrapper
+            reportJSONString = reportJSONString.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+
+            // 3. Validate and parse TOON JSON
+            console.log('[Background] Validating and parsing TOON JSON response...');
+            validation = validateReportJSON(reportJSONString);
+
+            if (validation.valid) {
+                console.log(`[Background] ✓ Valid JSON received on attempt ${attempt}`);
+                break;
+            } else {
+                console.error(`[Background] Attempt ${attempt} - JSON validation failed:`, validation.error);
+                if (attempt === maxAttempts) {
+                    throw new Error(`Invalid JSON from LLM after ${maxAttempts} attempts: ${validation.error}`);
+                }
+            }
         }
 
         // 4. Expand TOON compact format to full format if needed
