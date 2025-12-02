@@ -695,13 +695,13 @@ function buildCareersPage(section: any, report: CareerReportTOON): Content[] {
 
             const bulletPoints: any[] = [];
             if (career.perfectFor && career.perfectFor.length > 0) {
-                bulletPoints.push({ text: [{ text: '✓ Parfait pour: ', bold: true }, career.perfectFor.join(', ')] });
+                bulletPoints.push({ text: [{ text: 'Parfait pour: ', bold: true }, career.perfectFor.join(', ')] });
             }
             if (career.uses && career.uses.length > 0) {
-                bulletPoints.push({ text: [{ text: '✓ Utilise: ', bold: true }, career.uses.join(', ')] });
+                bulletPoints.push({ text: [{ text: 'Utilise: ', bold: true }, career.uses.join(', ')] });
             }
             if (career.attention) {
-                bulletPoints.push({ text: [{ text: '! Attention: ', bold: true }, career.attention] });
+                bulletPoints.push({ text: [{ text: 'Attention: ', bold: true }, career.attention] });
             }
 
             if (bulletPoints.length > 0) {
@@ -761,7 +761,7 @@ function buildEnvironmentPage(section: any, report: CareerReportTOON): Content[]
             
             if (phaseSection.checklist && phaseSection.checklist.length > 0) {
                 result.push({
-                    ul: phaseSection.checklist.map((item: any) => `[ ] ${item.item || item.i || item}`),
+                    ul: phaseSection.checklist.map((item: any) => item.item || item.i || item),
                     style: 'body',
                     margin: [0, 5, 0, 10]
                 });
@@ -870,8 +870,9 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
             width: '*',
             stack: [
                 {
-                    text: index < content.progressBar.current ? '[X]' : '[ ]',
-                    fontSize: 20,
+                    text: index < content.progressBar.current ? 'OK' : '-',
+                    fontSize: 14,
+                    bold: true,
                     alignment: 'center',
                     color: secondaryColor
                 },
@@ -914,7 +915,7 @@ function buildActionPage(section: any, report: CareerReportTOON): Content[] {
                         { text: step.description || '', style: 'body' },
                         { text: 'CHECKLIST D\'ACTION:', bold: true, fontSize: 10, margin: [0, 10, 0, 5] },
                         {
-                            ul: (step.checklist || []).map((item: any) => `[ ] ${item.item || item}`),
+                            ul: (step.checklist || []).map((item: any) => item.item || item),
                             style: 'body'
                         },
                         ...(step.resources && Array.isArray(step.resources) && step.resources.length > 0 ? [
