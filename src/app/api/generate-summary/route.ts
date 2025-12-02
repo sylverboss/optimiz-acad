@@ -67,7 +67,11 @@ export async function POST(req: NextRequest) {
             temperature: 0.7,
         });
 
-        const summary = JSON.parse(response.choices[0].message.content || "{}");
+        // Clean markdown wrappers from LLM response
+        let content = response.choices[0].message.content || "{}";
+        content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+
+        const summary = JSON.parse(content);
 
         return NextResponse.json(summary);
 
