@@ -351,10 +351,51 @@ export const content = {
         }
     },
     remerciementPage: {
-        title: "Félicitations et bienvenue !",
-        subtitle: "Vous venez de faire le premier pas vers une carrière plus épanouissante.",
-        message: "Votre paiement a été traité avec succès. Un e-mail de confirmation contenant tous les détails pour accéder à votre programme et à la communauté vous a été envoyé. Pensez à vérifier vos spams.",
-        cta: "Retour à l'accueil"
+        title: "Félicitations ! Votre Inscription est Confirmée",
+        subtitle: "Bienvenue dans le Programme Starter d'Optimiz Academy",
+        orderSummary: {
+            title: "Récapitulatif de votre commande",
+            orderId: "OA-2025-05847",
+            date: "6 novembre 2025",
+            items: [
+                { name: "Programme Starter", price: "497€" }
+            ],
+            total: "497€"
+        },
+        nextSteps: {
+            title: "Prochaines Étapes",
+            steps: [
+                {
+                    title: "Complétez Votre Évaluation",
+                    description: "Accédez immédiatement à l'évaluation pour débuter votre parcours.",
+                    ctaText: "Commencer l'évaluation",
+                    ctaHref: "/career-assessment"
+                },
+                {
+                    title: "Planifiez Votre Coaching",
+                    description: "Réservez votre séance de coaching 1:1 dès maintenant.",
+                    ctaText: "Choisir un créneau",
+                    ctaHref: "#"
+                },
+                {
+                    title: "Rejoignez la Communauté",
+                    description: "Accédez à notre réseau exclusif et aux ressources partagées.",
+                    ctaText: "Rejoindre Skool",
+                    ctaHref: "#"
+                }
+            ]
+        },
+        support: {
+            title: "Besoin d'aide ?",
+            email: {
+                title: "Contactez-nous par e-mail",
+                address: "support@optimiz.academy"
+            },
+            faq: {
+                title: "Consultez la FAQ",
+                href: "#"
+            }
+        }
     },
     footer: {
         brand: {
