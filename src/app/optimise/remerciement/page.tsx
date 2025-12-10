@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { content } from "@/lib/content";
-import { CheckCircle2, FileText, UserPlus, MessageSquare } from "lucide-react";
+import { CheckCircle2, FileText, UserPlus, MessageSquare, Mail } from "lucide-react";
 import Link from "next/link";
 import Header from "@/components/shared/header";
 import Footer from "@/components/shared/footer";
