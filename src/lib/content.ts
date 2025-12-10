@@ -23,7 +23,7 @@ export const content = {
     header: {
         title: "Optimiz Academy",
         navLinks: [
-            { text: "Clarifie", href: "#" },
+            { text: "Clarifie", href: "/clarifie" },
             { text: "Optimise", href: "#" },
             { text: "Transforme ", href: "#" },
             { text: "Excelle", href: "#", specialEffect: true },
@@ -229,7 +229,7 @@ export const content = {
           {
             title: "PROGRAMMES",
             links: [
-              { text: "Clarification", href: "#" },
+              { text: "Clarification", href: "/clarifie" },
               { text: "Optimisation", href: "#" },
               { text: "Transformation", href: "#" },
               { text: "Mentorat", href: "#" },

@@ -1,3 +1,4 @@
+
 import { content } from '@/lib/content';
 import { Mail, MessageSquareText, Phone, Linkedin, Youtube, Facebook, Star } from 'lucide-react';
 import Link from 'next/link';
@@ -20,12 +21,12 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-12">
           {/* Column 1: Brand */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-2">
                 <Star className="h-6 w-6 text-primary" />
                 <h3 className="text-xl font-bold tracking-wider text-foreground">
                     {brand.name}
                 </h3>
-            </div>
+            </Link>
             <p className="text-sm">{brand.description}</p>
           </div>
 
