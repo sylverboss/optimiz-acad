@@ -379,7 +379,7 @@ export const content = {
                 },
                 {
                     title: "Rejoignez la Communauté",
-                    description: "Accédez à notre réseau exclusif et aux ressources partagées.",
+                    description: "Accès à notre réseau exclusif et aux ressources partagées.",
                     ctaText: "Rejoindre Skool",
                     ctaHref: "#"
                 }
@@ -439,3 +439,5 @@ export const content = {
         },
       },
 };
+
+    
