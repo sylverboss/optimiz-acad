@@ -24,7 +24,7 @@ export const content = {
         title: "Optimiz Academy",
         navLinks: [
             { text: "Clarifie", href: "/clarifie" },
-            { text: "Optimise", href: "#" },
+            { text: "Optimise", href: "/optimise" },
             { text: "Transforme ", href: "#" },
             { text: "Excelle", href: "#", specialEffect: true },
         ],
@@ -280,6 +280,82 @@ export const content = {
             subtext: "Gratuit • 100% confidentiel • Sans engagement"
         }
     },
+    optimisePage: {
+        hero: {
+            eyebrow: "Programme Optimisation de Carrière",
+            title: "Transformez votre recherche d'emploi en <span class=\"text-yellow-400\">machine à entretiens</span>",
+            subtitle: "Arrêtez d'envoyer des CV dans le vide. En 4 semaines, nous vous positionnons comme un candidat incontournable que les recruteurs s'arrachent.",
+            video: {
+                thumbnail: findImage('optimise-vsl-thumbnail')
+            },
+            cta: {
+                text: "Je rejoins le programme",
+                subtext: "Places limitées. Accompagnement 100% personnalisé."
+            }
+        },
+        problem: {
+            title: "Votre recherche d'emploi ressemble à ça ?",
+            subtitle: "Si vous cochez une de ces cases, vous êtes au bon endroit.",
+            points: [
+                { icon: "📉", text: "CV envoyés sans réponse" },
+                { icon: "⏳", text: "Processus de recrutement interminables" },
+                { icon: "🤷", text: "Difficulté à valoriser votre expérience" }
+            ]
+        },
+        whatYouGet: {
+            title: "Devenez le <span class=\"text-primary\">candidat idéal</span>, pas juste un CV de plus",
+            subtitle: "Ce n'est pas un simple coaching. C'est un système complet pour vous rendre magnétique auprès des recruteurs.",
+            items: [
+                { icon: 'FileText', title: "Refonte de votre CV", description: "Un CV percutant qui passe les filtres ATS et capte l'attention en moins de 6 secondes." },
+                { icon: 'Linkedin', title: "Profil LinkedIn Étoilé", description: "Transformez votre profil en une page de vente qui attire les opportunités, même quand vous ne cherchez pas." },
+                { icon: 'BarChart2', title: "Stratégie de Positionnement Unique", description: "Définissez une proposition de valeur claire qui vous différencie de 99% des autres candidats." },
+                { icon: 'Award', title: "Maîtrise des Entretiens", description: "Des sessions de préparation intensive pour transformer chaque entretien en offre d'emploi." }
+            ]
+        },
+        testimonials: {
+            title: "Ils ont transformé leur carrière.",
+            reviews: [
+                {
+                    quote: "J'envoyais des dizaines de CV sans retour. Après le programme, j'ai eu 3 offres en 2 semaines. La différence est juste incroyable. J'ai enfin compris comment me 'vendre'.",
+                    author: { name: "Léa Dubois", title: "Devenue Cheffe de Projet Digital", company: "TechInnov", avatar: findImage('testimonial-1') },
+                    result: "Résultat : +35% de salaire et un poste 100% télétravail."
+                },
+                {
+                    quote: "La refonte de mon profil LinkedIn a tout changé. Les recruteurs ont commencé à me contacter directement. Je n'étais plus en demande, j'étais sollicité.",
+                    author: { name: "Marc Petit", title: "Maintenant Product Manager Senior", company: "Solutions.io", avatar: findImage('testimonial-2') },
+                    result: "Résultat : Recruté via LinkedIn en moins d'un mois."
+                }
+            ]
+        },
+        pricing: {
+            title: "Programme Optimisation de Carrière",
+            price: "497€",
+            priceSubtitle: "Paiement unique. Accès à vie.",
+            includesTitle: "Votre investissement comprend :",
+            features: [
+                "Session stratégique 1:1 (valeur 250€)",
+                "Refonte complète CV + lettre de motivation",
+                "Optimisation experte de votre profil LinkedIn",
+                "4 modules de formation vidéo avancés",
+                "Évaluation complète de personnalité (MBTI & VIA)",
+                "Accès à vie à la communauté & ressources"
+            ],
+            cta: {
+                text: "Accéder au Programme Maintenant",
+                secureText: "Paiement 100% sécurisé"
+            }
+        },
+        guarantee: {
+            title: "Garantie Résultats Concrets",
+            text: "Nous sommes tellement convaincus de l'efficacité de ce programme que nous vous offrons une garantie : si vous n'obtenez pas au moins un entretien qualifié dans les 60 jours suivant la fin du programme, nous vous remboursons intégralement. Sans poser de questions."
+        }
+    },
+    remerciementPage: {
+        title: "Félicitations et bienvenue !",
+        subtitle: "Vous venez de faire le premier pas vers une carrière plus épanouissante.",
+        message: "Votre paiement a été traité avec succès. Un e-mail de confirmation contenant tous les détails pour accéder à votre programme et à la communauté vous a été envoyé. Pensez à vérifier vos spams.",
+        cta: "Retour à l'accueil"
+    },
     footer: {
         brand: {
           name: "OPTIMIZ ACADEMY",
@@ -290,7 +366,7 @@ export const content = {
             title: "PROGRAMMES",
             links: [
               { text: "Clarification", href: "/clarifie" },
-              { text: "Optimisation", href: "#" },
+              { text: "Optimisation", href: "/optimise" },
               { text: "Transformation", href: "#" },
               { text: "Mentorat", href: "#" },
             ],
