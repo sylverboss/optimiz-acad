@@ -13,9 +13,11 @@ import { useRouter } from 'next/navigation';
 import Header from '@/components/shared/header';
 import Footer from '@/components/shared/footer';
 import { motion } from 'framer-motion';
+import { optimiseContent } from '@/lib/optimise-content';
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const content = optimiseContent.checkout;
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [formData, setFormData] = useState({
     firstName: '',
@@ -32,30 +34,6 @@ export default function CheckoutPage() {
     }, 1000);
   };
 
-  const programIncludes = [
-    "Audit de compétences 360°",
-    "Plan de développement personnel (90+ pages)",
-    "9 sessions de coaching (starter x3M)",
-    "Accès communauté Slack (starter x3M)",
-    "Accès contenus de coaching exclusifs",
-    "Support prioritaire"
-  ];
-
-  const faqs = [
-    {
-      question: "Comment se commence le programme ?",
-      answer: "Dès votre inscription, vous recevrez accès à votre espace personnel. Vous pourrez débuter avec l'audit de compétences et planifier vos premières sessions de coaching."
-    },
-    {
-      question: "Que se passe-t-il si je ne suis pas satisfait ?",
-      answer: "Nous offrons une garantie satisfaction de 30 jours. Si vous n'êtes pas complètement satisfait, nous vous remboursons intégralement, sans condition."
-    },
-    {
-      question: "Le programme s'adapte-t-il à mon secteur ?",
-      answer: "Oui, notre méthode est conçue pour s'adapter à tous les secteurs d'activité. Chaque coaching et recommandation est personnalisée selon votre profil et vos objectifs."
-    }
-  ];
-
   return (
     <div className="flex flex-col min-h-screen bg-gray-50">
       <Header />
@@ -66,10 +44,10 @@ export default function CheckoutPage() {
           <Button
             variant="ghost"
             className="mb-6"
-            onClick={() => router.push('/optimise')}
+            onClick={() => router.push(content.backButton.href)}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Retour
+            {content.backButton.text}
           </Button>
 
           <div className="grid lg:grid-cols-3 gap-8">
@@ -78,28 +56,28 @@ export default function CheckoutPage() {
               {/* Personal Information */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Informations personnelles</CardTitle>
+                  <CardTitle>{content.personalInfo.title}</CardTitle>
                   <CardDescription>
-                    Renseignez vos informations pour accéder au programme
+                    {content.personalInfo.description}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="firstName">Prénom *</Label>
+                      <Label htmlFor="firstName">{content.personalInfo.fields.firstName.label} *</Label>
                       <Input
                         id="firstName"
-                        placeholder="John"
+                        placeholder={content.personalInfo.fields.firstName.placeholder}
                         value={formData.firstName}
                         onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lastName">Nom *</Label>
+                      <Label htmlFor="lastName">{content.personalInfo.fields.lastName.label} *</Label>
                       <Input
                         id="lastName"
-                        placeholder="Doe"
+                        placeholder={content.personalInfo.fields.lastName.placeholder}
                         value={formData.lastName}
                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                         required
@@ -107,11 +85,11 @@ export default function CheckoutPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email professionnel *</Label>
+                    <Label htmlFor="email">{content.personalInfo.fields.email.label} *</Label>
                     <Input
                       id="email"
                       type="email"
-                      placeholder="john.doe@example.com"
+                      placeholder={content.personalInfo.fields.email.placeholder}
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       required
@@ -123,37 +101,21 @@ export default function CheckoutPage() {
               {/* Profile Selection */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Votre profil</CardTitle>
+                  <CardTitle>{content.profileSelection.title}</CardTitle>
                   <CardDescription>
-                    Pour mieux vous connaître, quel profil vous correspond le mieux ?
+                    {content.profileSelection.description}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <RadioGroup value={formData.profile} onValueChange={(value) => setFormData({ ...formData, profile: value })}>
-                    <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                      <RadioGroupItem value="employee" id="employee" />
-                      <Label htmlFor="employee" className="cursor-pointer flex-grow">
-                        Salarié(e) en entreprise
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                      <RadioGroupItem value="freelance" id="freelance" />
-                      <Label htmlFor="freelance" className="cursor-pointer flex-grow">
-                        Freelance / Indépendant(e)
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                      <RadioGroupItem value="manager" id="manager" />
-                      <Label htmlFor="manager" className="cursor-pointer flex-grow">
-                        Manager / Cadre
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                      <RadioGroupItem value="entrepreneur" id="entrepreneur" />
-                      <Label htmlFor="entrepreneur" className="cursor-pointer flex-grow">
-                        Entrepreneur / Chef d'entreprise
-                      </Label>
-                    </div>
+                    {content.profileSelection.options.map((option) => (
+                      <div key={option.id} className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <RadioGroupItem value={option.id} id={option.id} />
+                        <Label htmlFor={option.id} className="cursor-pointer flex-grow">
+                          {option.label}
+                        </Label>
+                      </div>
+                    ))}
                   </RadioGroup>
                 </CardContent>
               </Card>
@@ -161,30 +123,35 @@ export default function CheckoutPage() {
               {/* Payment Method */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Méthode de paiement</CardTitle>
+                  <CardTitle>{content.payment.title}</CardTitle>
                   <CardDescription>
-                    Choisissez votre mode de paiement sécurisé
+                    {content.payment.description}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
-                    <div className="flex items-center space-x-3 p-4 border-2 border-primary rounded-lg bg-primary/5">
-                      <RadioGroupItem value="card" id="card" />
-                      <Label htmlFor="card" className="cursor-pointer flex-grow flex items-center gap-2">
-                        <CreditCard className="h-5 w-5 text-primary" />
-                        Carte bancaire
-                      </Label>
-                      <Badge variant="secondary" className="bg-primary/10 text-primary">
-                        Recommandé
-                      </Badge>
-                    </div>
-                    <div className="flex items-center space-x-3 p-4 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                      <RadioGroupItem value="installments" id="installments" />
-                      <Label htmlFor="installments" className="cursor-pointer flex-grow flex items-center gap-2">
-                        <Calendar className="h-5 w-5" />
-                        Paiement en 3x sans frais
-                      </Label>
-                    </div>
+                    {content.payment.methods.map((method) => (
+                      <div
+                        key={method.id}
+                        className={`flex items-center space-x-3 p-4 rounded-lg ${
+                          method.recommended
+                            ? 'border-2 border-primary bg-primary/5'
+                            : 'border hover:bg-gray-50'
+                        }`}
+                      >
+                        <RadioGroupItem value={method.id} id={method.id} />
+                        <Label htmlFor={method.id} className="cursor-pointer flex-grow flex items-center gap-2">
+                          {method.icon === 'CreditCard' && <CreditCard className="h-5 w-5 text-primary" />}
+                          {method.icon === 'Calendar' && <Calendar className="h-5 w-5" />}
+                          {method.label}
+                        </Label>
+                        {method.badge && (
+                          <Badge variant="secondary" className="bg-primary/10 text-primary">
+                            {method.badge}
+                          </Badge>
+                        )}
+                      </div>
+                    ))}
                   </RadioGroup>
 
                   {paymentMethod === 'card' && (
@@ -195,17 +162,17 @@ export default function CheckoutPage() {
                       className="space-y-4 pt-4"
                     >
                       <div className="space-y-2">
-                        <Label htmlFor="cardNumber">Numéro de carte</Label>
-                        <Input id="cardNumber" placeholder="1234 5678 9012 3456" />
+                        <Label htmlFor="cardNumber">{content.payment.cardFields.cardNumber.label}</Label>
+                        <Input id="cardNumber" placeholder={content.payment.cardFields.cardNumber.placeholder} />
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="expiry">Date d'expiration</Label>
-                          <Input id="expiry" placeholder="MM/AA" />
+                          <Label htmlFor="expiry">{content.payment.cardFields.expiry.label}</Label>
+                          <Input id="expiry" placeholder={content.payment.cardFields.expiry.placeholder} />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="cvc">CVC</Label>
-                          <Input id="cvc" placeholder="123" />
+                          <Label htmlFor="cvc">{content.payment.cardFields.cvc.label}</Label>
+                          <Input id="cvc" placeholder={content.payment.cardFields.cvc.placeholder} />
                         </div>
                       </div>
                     </motion.div>
@@ -219,12 +186,12 @@ export default function CheckoutPage() {
                       className="bg-blue-50 border border-blue-200 rounded-lg p-4"
                     >
                       <p className="text-sm text-blue-900 mb-2 font-medium">
-                        Paiement en 3 mensualités de 165,67 €
+                        {content.payment.installmentInfo.title}
                       </p>
                       <ul className="text-sm text-blue-800 space-y-1">
-                        <li>• 1ère mensualité : Aujourd'hui (165,67 €)</li>
-                        <li>• 2e mensualité : Dans 30 jours (165,67 €)</li>
-                        <li>• 3e mensualité : Dans 60 jours (165,66 €)</li>
+                        {content.payment.installmentInfo.schedule.map((item, idx) => (
+                          <li key={idx}>• {item}</li>
+                        ))}
                       </ul>
                     </motion.div>
                   )}
@@ -235,7 +202,7 @@ export default function CheckoutPage() {
               <div className="flex items-center gap-3 p-4 bg-green-50 border border-green-200 rounded-lg">
                 <Shield className="h-5 w-5 text-green-600 flex-shrink-0" />
                 <div className="text-sm text-green-900">
-                  <span className="font-medium">Paiement 100% sécurisé.</span> Vos données sont protégées et chiffrées.
+                  <span className="font-medium">{content.securityNotice.text}</span> {content.securityNotice.subtext}
                 </div>
               </div>
             </div>
@@ -247,39 +214,39 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-between mb-2">
                     <Badge className="bg-white/20 text-white border-white/30">
                       <Sparkles className="mr-1 h-3 w-3" />
-                      OFFRE LIMITÉE
+                      {content.orderSummary.badge.text}
                     </Badge>
                     <div className="text-xs bg-red-500 text-white px-2 py-1 rounded-full">
-                      -50%
+                      {content.orderSummary.discount}
                     </div>
                   </div>
-                  <CardTitle className="text-2xl">Programme Starter</CardTitle>
+                  <CardTitle className="text-2xl">{content.orderSummary.title}</CardTitle>
                   <CardDescription className="text-white/80">
-                    Lancez votre transformation professionnelle
+                    {content.orderSummary.description}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="pt-6 space-y-6">
                   {/* Price */}
                   <div className="text-center pb-6 border-b">
                     <div className="text-sm text-muted-foreground line-through mb-1">
-                      Prix normal: 994€
+                      Prix normal: {content.orderSummary.pricing.original}
                     </div>
                     <div className="text-5xl font-bold text-primary mb-2">
-                      497€
+                      {content.orderSummary.pricing.current}
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      Paiement unique TTC
+                      {content.orderSummary.pricing.label}
                     </div>
                     <Badge variant="outline" className="mt-3">
-                      ou 3x 165,67€ sans frais
+                      {content.orderSummary.pricing.installments}
                     </Badge>
                   </div>
 
                   {/* What's Included */}
                   <div>
-                    <h4 className="font-semibold mb-4">Ce que vous recevez :</h4>
+                    <h4 className="font-semibold mb-4">{content.orderSummary.includes.title}</h4>
                     <ul className="space-y-3">
-                      {programIncludes.map((item, index) => (
+                      {content.orderSummary.includes.items.map((item, index) => (
                         <li key={index} className="flex items-start gap-2 text-sm">
                           <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
                           <span>{item}</span>
@@ -295,12 +262,12 @@ export default function CheckoutPage() {
                     onClick={handleSubmit}
                   >
                     <Lock className="mr-2 h-5 w-5" />
-                    Confirmer Ma Transformation
+                    {content.orderSummary.cta.text}
                   </Button>
 
                   <div className="text-center">
                     <p className="text-xs text-muted-foreground">
-                      Garantie satisfait ou remboursé 30 jours
+                      {content.orderSummary.guarantee}
                     </p>
                   </div>
                 </CardContent>
@@ -311,11 +278,11 @@ export default function CheckoutPage() {
           {/* FAQ Section */}
           <Card className="mt-12">
             <CardHeader>
-              <CardTitle>Questions Fréquentes</CardTitle>
+              <CardTitle>{content.faq.title}</CardTitle>
             </CardHeader>
             <CardContent>
               <Accordion type="single" collapsible className="w-full">
-                {faqs.map((faq, index) => (
+                {content.faq.items.map((faq, index) => (
                   <AccordionItem key={index} value={`item-${index}`}>
                     <AccordionTrigger className="text-left">
                       {faq.question}
@@ -332,25 +299,25 @@ export default function CheckoutPage() {
           {/* Limited Offer Banner */}
           <div className="mt-8 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl p-6 text-white text-center">
             <h3 className="text-2xl font-bold mb-2">
-              ⏰ Offre Limitée - Plus que 48h
+              {content.limitedOffer.title}
             </h3>
             <p className="text-white/90">
-              Cette offre exceptionnelle expire dans <span className="font-bold">48 heures</span>. Ne la manquez pas !
+              {content.limitedOffer.description}
             </p>
             <div className="mt-4 flex items-center justify-center gap-6 text-2xl font-bold">
               <div className="flex flex-col">
-                <span className="text-4xl">03</span>
-                <span className="text-sm font-normal">Jours</span>
+                <span className="text-4xl">{content.limitedOffer.countdown.days}</span>
+                <span className="text-sm font-normal">{content.limitedOffer.countdown.labels.days}</span>
               </div>
               <span>:</span>
               <div className="flex flex-col">
-                <span className="text-4xl">14</span>
-                <span className="text-sm font-normal">Heures</span>
+                <span className="text-4xl">{content.limitedOffer.countdown.hours}</span>
+                <span className="text-sm font-normal">{content.limitedOffer.countdown.labels.hours}</span>
               </div>
               <span>:</span>
               <div className="flex flex-col">
-                <span className="text-4xl">27</span>
-                <span className="text-sm font-normal">Minutes</span>
+                <span className="text-4xl">{content.limitedOffer.countdown.minutes}</span>
+                <span className="text-sm font-normal">{content.limitedOffer.countdown.labels.minutes}</span>
               </div>
             </div>
           </div>

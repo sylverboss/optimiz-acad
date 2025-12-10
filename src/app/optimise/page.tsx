@@ -8,97 +8,25 @@ import { useRouter } from 'next/navigation';
 import Header from '@/components/shared/header';
 import Footer from '@/components/shared/footer';
 import { motion } from 'framer-motion';
+import { optimiseContent } from '@/lib/optimise-content';
+
+// Icon mapping for dynamic icon rendering
+const iconMap = {
+  Users,
+  Star,
+  TrendingUp,
+  Clock,
+  BarChart,
+  Target,
+  Brain,
+  Award,
+  Sparkles,
+  Check
+};
 
 export default function OptimisePage() {
   const router = useRouter();
-
-  const stats = [
-    { label: "Carrières optimisées", value: "2,500+", icon: Users },
-    { label: "Utilisateurs très satisfaits", value: "87%", icon: Star },
-    { label: "Augmentation moyenne", value: "45%", icon: TrendingUp },
-    { label: "Délai moyen de réussite", value: "6 mois", icon: Clock }
-  ];
-
-  const features = [
-    {
-      title: "Analyse de Performance",
-      description: "Évaluez vos compétences personnelles via des exercices et estimez à quel moment de croissance vous êtes",
-      icon: BarChart,
-      items: [
-        "Tests de compétences 360°",
-        "Evaluation de performance",
-        "Estimation de croissance"
-      ]
-    },
-    {
-      title: "Objectifs de Carrière",
-      description: "Clarifiez vos ambitions professionnelles en explorant vos aspirations d'action concrète pour les atteindre",
-      icon: Target,
-      items: [
-        "Objectifs court terme",
-        "Projets internationaux",
-        "Estimation de réussite"
-      ]
-    },
-    {
-      title: "Profil Psychologique",
-      description: "Comprenez votre style de travail, vos motivations et trouvez une entreprise professionnelle",
-      icon: Brain,
-      items: [
-        "Test MBTI complet",
-        "Analyse comportementale",
-        "Motivation intrinsèque"
-      ]
-    }
-  ];
-
-  const programModules = [
-    {
-      title: "Diagnostic Complet",
-      description: "Nous analysons en profondeur votre activité actuelle, vos fondamentaux, votre environnement professionnel et vos aspirations pour identifier vos opportunités",
-      icon: Award,
-      duration: "2-3 semaines"
-    },
-    {
-      title: "Plan d'Action Personnalisé",
-      description: "Sur la base du diagnostic, nous créons des objectifs d'action concrète et opportunités à votre profil unique",
-      icon: Target,
-      duration: "1 semaine"
-    },
-    {
-      title: "Évaluation de Votre Potentiel",
-      description: "Nous évaluons vos compétences, vos traits de personnalité et opportunités de croissance pour une progression structurée",
-      icon: Sparkles,
-      duration: "2 semaines"
-    },
-    {
-      title: "Certification des Opportunités",
-      description: "Vous recevez votre plan avec toutes les recommendations et opportunités concrètes pour avancer",
-      icon: Check,
-      duration: "Fin de parcours"
-    }
-  ];
-
-  const testimonials = [
-    {
-      name: "Julie M.",
-      role: "Responsable RH",
-      image: "👤",
-      text: "Grâce à Optimiz Academy, j'ai découvert de nouvelles façons de progresser rapidement. En 3 mois, j'ai obtenu une promotion !"
-    },
-    {
-      name: "Marc L.",
-      role: "Ingénieur",
-      image: "👤",
-      text: "L'accompagnement personnalisé est ce qui fait toute la différence. Maintenant, je sais où je vais dans ma carrière."
-    },
-    {
-      name: "Sarah K.",
-      role: "Entrepreneure",
-      image: "👤",
-      text: "Un programme complet qui a transformé ma perception de ma carrière. Résultat: hausse de 45% de mon activité !"
-    }
-  ];
+  const content = optimiseContent.landing;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -119,26 +47,26 @@ export default function OptimisePage() {
             >
               <Badge className="bg-white/20 text-white border-white/30 mb-6">
                 <Sparkles className="mr-2 h-4 w-4" />
-                PROGRAMME D'OPTIMISATION DE CARRIÈRE
+                {content.hero.badge.text}
               </Badge>
 
               <h1 className="text-4xl lg:text-6xl font-bold mb-6 leading-tight">
-                Libérez Votre<br />
-                <span className="text-yellow-300">Véritable Potentiel</span><br />
-                Professionnel
+                {content.hero.title}<br />
+                <span className="text-yellow-300">{content.hero.highlightedTitle}</span><br />
+                {content.hero.subtitle}
               </h1>
 
               <p className="text-xl text-white/90 mb-8 leading-relaxed">
-                Transformez votre carrière avec notre méthode éprouvée. Des évaluations personnalisées aux actions concrètes, nous vous accompagnons vers le succès professionnel que vous méritez.
+                {content.hero.description}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button
                   size="lg"
                   className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-6 rounded-xl shadow-2xl"
-                  onClick={() => router.push('/optimise/checkout')}
+                  onClick={() => router.push(content.hero.cta.primary.href)}
                 >
-                  Commencer l'évaluation gratuite
+                  {content.hero.cta.primary.text}
                   <ArrowRight className="ml-2" />
                 </Button>
                 <Button
@@ -147,7 +75,7 @@ export default function OptimisePage() {
                   className="border-white/30 text-white hover:bg-white/10 text-lg px-8 py-6 rounded-xl"
                 >
                   <Play className="mr-2 h-5 w-5" />
-                  Découvrir le programme
+                  {content.hero.cta.secondary.text}
                 </Button>
               </div>
             </motion.div>
@@ -166,18 +94,12 @@ export default function OptimisePage() {
                     <Play className="h-20 w-20 text-white opacity-80" />
                   </div>
                   <div className="mt-6 space-y-3">
-                    <div className="flex items-center gap-3">
-                      <Check className="h-5 w-5 text-green-400" />
-                      <span className="text-white">Évaluation personnalisée complète</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Check className="h-5 w-5 text-green-400" />
-                      <span className="text-white">Plan d'action sur mesure</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Check className="h-5 w-5 text-green-400" />
-                      <span className="text-white">Accompagnement personnalisé</span>
-                    </div>
+                    {content.hero.visual.checks.map((check, idx) => (
+                      <div key={idx} className="flex items-center gap-3">
+                        <Check className="h-5 w-5 text-green-400" />
+                        <span className="text-white">{check}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -190,8 +112,8 @@ export default function OptimisePage() {
       <section className="py-16 bg-white border-b">
         <div className="max-w-6xl mx-auto px-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat, index) => {
-              const Icon = stat.icon;
+            {content.stats.map((stat, index) => {
+              const Icon = iconMap[stat.icon as keyof typeof iconMap];
               return (
                 <motion.div
                   key={index}
@@ -222,19 +144,19 @@ export default function OptimisePage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <Badge variant="secondary" className="bg-primary/10 text-primary mb-4">
-              ÉVALUATION COMPLÈTE
+              {content.evaluation.badge}
             </Badge>
             <h2 className="text-3xl lg:text-5xl font-bold mb-6">
-              Évaluez Votre Potentiel de Carrière
+              {content.evaluation.title}
             </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Notre évaluation complète analyse trois facettes clés de votre profil professionnel pour vous donner une vision précise de votre potentiel de croissance.
+              {content.evaluation.description}
             </p>
           </div>
 
           <div className="grid lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => {
-              const Icon = feature.icon;
+            {content.evaluation.features.map((feature, index) => {
+              const Icon = iconMap[feature.icon as keyof typeof iconMap];
               return (
                 <motion.div
                   key={index}
@@ -273,9 +195,9 @@ export default function OptimisePage() {
             <Button
               size="lg"
               className="px-8 py-6 text-lg rounded-xl shadow-lg"
-              onClick={() => router.push('/optimise/checkout')}
+              onClick={() => router.push(content.evaluation.cta.href)}
             >
-              Commencer Mon Évaluation Gratuite
+              {content.evaluation.cta.text}
               <ArrowRight className="ml-2" />
             </Button>
           </div>
@@ -287,19 +209,19 @@ export default function OptimisePage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <Badge variant="secondary" className="bg-primary/10 text-primary mb-4">
-              NOTRE MÉTHODE
+              {content.program.badge}
             </Badge>
             <h2 className="text-3xl lg:text-5xl font-bold mb-6">
-              Le Programme d'Optimisation de Carrière
+              {content.program.title}
             </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Un parcours structuré en 4 étapes pour transformer votre vie et atteindre vos objectifs professionnels les plus ambitieux.
+              {content.program.description}
             </p>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-6">
-            {programModules.map((module, index) => {
-              const Icon = module.icon;
+            {content.program.modules.map((module, index) => {
+              const Icon = iconMap[module.icon as keyof typeof iconMap];
               return (
                 <motion.div
                   key={index}
@@ -338,15 +260,15 @@ export default function OptimisePage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <Badge variant="secondary" className="bg-primary/10 text-primary mb-4">
-              TÉMOIGNAGES
+              {content.testimonials.badge}
             </Badge>
             <h2 className="text-3xl lg:text-5xl font-bold mb-6">
-              Rejoignez 2,500+ Professionnels Qui Ont Transformé Leur Carrière
+              {content.testimonials.title}
             </h2>
           </div>
 
           <div className="grid lg:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
+            {content.testimonials.items.map((testimonial, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
@@ -385,21 +307,21 @@ export default function OptimisePage() {
       <section className="py-20 px-4 bg-gradient-to-br from-primary to-indigo-600">
         <div className="max-w-4xl mx-auto text-center text-white">
           <h2 className="text-3xl lg:text-5xl font-bold mb-6">
-            Prêt à Transformer Votre Carrière ?
+            {content.finalCta.title}
           </h2>
           <p className="text-xl mb-8 text-white/90">
-            Commencez votre évaluation gratuite aujourd'hui et découvrez votre véritable potentiel professionnel.
+            {content.finalCta.description}
           </p>
           <Button
             size="lg"
             className="bg-white text-primary hover:bg-gray-100 text-lg px-10 py-6 rounded-xl shadow-2xl"
-            onClick={() => router.push('/optimise/checkout')}
+            onClick={() => router.push(content.finalCta.button.href)}
           >
-            Commencer Maintenant
+            {content.finalCta.button.text}
             <ArrowRight className="ml-2" />
           </Button>
           <p className="mt-6 text-sm text-white/70">
-            Pas de carte bancaire requise pour l'évaluation gratuite
+            {content.finalCta.subtext}
           </p>
         </div>
       </section>

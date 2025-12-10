@@ -8,75 +8,30 @@ import { useRouter } from 'next/navigation';
 import Header from '@/components/shared/header';
 import Footer from '@/components/shared/footer';
 import { motion } from 'framer-motion';
+import { optimiseContent } from '@/lib/optimise-content';
+
+// Icon mapping for dynamic icon rendering
+const iconMap = {
+  CheckCircle2,
+  Mail,
+  Calendar,
+  BookOpen,
+  Users,
+  Video,
+  MessageSquare,
+  Download
+};
+
+// Color classes mapping
+const colorClasses = {
+  blue: "bg-blue-500",
+  green: "bg-green-500",
+  purple: "bg-purple-500"
+};
 
 export default function ConfirmationPage() {
   const router = useRouter();
-
-  const nextSteps = [
-    {
-      number: 1,
-      title: "Complétez Votre Évaluation",
-      description: "Accédez à votre espace et complétez votre évaluation personnalisée. Durée : 15-30 min",
-      icon: BookOpen,
-      action: "Commencer l'évaluation",
-      color: "blue"
-    },
-    {
-      number: 2,
-      title: "Planifiez Votre Coaching",
-      description: "Réservez votre première session de coaching avec un expert. Sessions disponibles 7j/7",
-      icon: Calendar,
-      action: "Choisir un créneau",
-      color: "green"
-    },
-    {
-      number: 3,
-      title: "Rejoignez la Communauté",
-      description: "Accédez à notre communauté Slack et connectez-vous avec d'autres professionnels",
-      icon: Users,
-      action: "Rejoindre Slack",
-      color: "purple"
-    }
-  ];
-
-  const programModules = [
-    {
-      title: "Évaluation Complète de Carrière",
-      description: "Bilan approfondi de vos compétences et opportunités de croissance",
-      icon: BookOpen,
-      duration: "Disponible maintenant"
-    },
-    {
-      title: "Plan d'Action Personnalisé",
-      description: "Stratégie sur mesure pour atteindre vos objectifs d'actions concrètes",
-      icon: Download,
-      duration: "Reçu sous 7 jours"
-    },
-    {
-      title: "9 Sessions de Coaching Expert",
-      description: "Accompagnement personnalisé sur 3 mois avec un coach certifié",
-      icon: Video,
-      duration: "À planifier"
-    },
-    {
-      title: "Accès Contenus Exclusifs",
-      description: "Bibliothèque de ressources et templates pour votre progression",
-      icon: MessageSquare,
-      duration: "Accès immédiat"
-    },
-    {
-      title: "Accès Communauté Slack (3M)",
-      description: "Réseau de professionnels ambitieux et sessions de groupe",
-      icon: Users,
-      duration: "Invitation envoyée"
-    },
-    {
-      title: "Support Email Prioritaire",
-      description: "Assistance dédiée pour toutes vos questions",
-      icon: Mail,
-      duration: "Actif"
-    }
-  ];
+  const content = optimiseContent.confirmation;
 
   return (
     <div className="flex flex-col min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50">
@@ -95,14 +50,14 @@ export default function ConfirmationPage() {
               <CheckCircle2 className="h-12 w-12 text-white" />
             </div>
             <h1 className="text-4xl lg:text-5xl font-bold mb-4">
-              Félicitations ! Votre Inscription est Confirmée
+              {content.success.title}
             </h1>
             <p className="text-xl text-muted-foreground mb-6">
-              Bienvenue dans le Programme Starter à Optimiz Academy
+              {content.success.subtitle}
             </p>
             <Badge variant="secondary" className="bg-primary/10 text-primary text-sm px-4 py-2">
               <Mail className="mr-2 h-4 w-4" />
-              Confirmation envoyée à votre email
+              {content.success.badge.text}
             </Badge>
           </motion.div>
 
@@ -111,40 +66,36 @@ export default function ConfirmationPage() {
             <CardHeader className="bg-gradient-to-r from-green-50 to-blue-50">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-2xl mb-2">Programme Starter</CardTitle>
+                  <CardTitle className="text-2xl mb-2">{content.orderDetails.title}</CardTitle>
                   <CardDescription>
-                    Numéro de commande : <span className="font-mono font-bold">#OA-2025-00647</span>
+                    Numéro de commande : <span className="font-mono font-bold">{content.orderDetails.orderNumber}</span>
                   </CardDescription>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-bold text-primary">497€</div>
-                  <div className="text-sm text-muted-foreground">Paiement unique</div>
+                  <div className="text-3xl font-bold text-primary">{content.orderDetails.price}</div>
+                  <div className="text-sm text-muted-foreground">{content.orderDetails.priceLabel}</div>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="pt-6">
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <Calendar className="h-4 w-4" />
-                <span>Date d'inscription : <span className="font-medium text-foreground">8 novembre 2025</span></span>
+                <span>{content.orderDetails.dateLabel} : <span className="font-medium text-foreground">{content.orderDetails.date}</span></span>
               </div>
             </CardContent>
           </Card>
 
           {/* Next Steps */}
           <div className="mb-12">
-            <h2 className="text-3xl font-bold mb-2 text-center">Prochaines Étapes</h2>
+            <h2 className="text-3xl font-bold mb-2 text-center">{content.nextSteps.title}</h2>
             <p className="text-center text-muted-foreground mb-8">
-              Suivez ces étapes pour commencer votre transformation professionnelle
+              {content.nextSteps.description}
             </p>
 
             <div className="space-y-4">
-              {nextSteps.map((step, index) => {
-                const Icon = step.icon;
-                const colorClasses = {
-                  blue: "bg-blue-500",
-                  green: "bg-green-500",
-                  purple: "bg-purple-500"
-                };
+              {content.nextSteps.steps.map((step, index) => {
+                const Icon = iconMap[step.icon as keyof typeof iconMap];
+                const colorClass = colorClasses[step.color as keyof typeof colorClasses];
 
                 return (
                   <motion.div
@@ -156,7 +107,7 @@ export default function ConfirmationPage() {
                     <Card className="border-2 hover:shadow-lg transition-all">
                       <CardContent className="p-6">
                         <div className="flex items-start gap-4">
-                          <div className={`flex-shrink-0 w-12 h-12 ${colorClasses[step.color as keyof typeof colorClasses]} rounded-full flex items-center justify-center text-white font-bold text-xl`}>
+                          <div className={`flex-shrink-0 w-12 h-12 ${colorClass} rounded-full flex items-center justify-center text-white font-bold text-xl`}>
                             {step.number}
                           </div>
                           <div className="flex-grow">
@@ -186,16 +137,16 @@ export default function ConfirmationPage() {
             <CardHeader>
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles className="h-5 w-5 text-primary" />
-                <CardTitle className="text-2xl">Votre Programme Complet</CardTitle>
+                <CardTitle className="text-2xl">{content.programOverview.title}</CardTitle>
               </div>
               <CardDescription>
-                Tout ce qui est inclus dans votre abonnement Programme Starter
+                {content.programOverview.description}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid md:grid-cols-2 gap-4">
-                {programModules.map((module, index) => {
-                  const Icon = module.icon;
+                {content.programOverview.modules.map((module, index) => {
+                  const Icon = iconMap[module.icon as keyof typeof iconMap];
                   return (
                     <motion.div
                       key={index}
@@ -226,27 +177,27 @@ export default function ConfirmationPage() {
           {/* Support Section */}
           <Card className="bg-gradient-to-br from-primary to-indigo-600 text-white border-0">
             <CardContent className="p-8 text-center">
-              <h3 className="text-2xl font-bold mb-4">Besoin d'Aide ?</h3>
+              <h3 className="text-2xl font-bold mb-4">{content.support.title}</h3>
               <p className="text-white/90 mb-6">
-                Notre équipe est disponible pour vous accompagner à chaque étape
+                {content.support.description}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button
                   size="lg"
                   variant="secondary"
                   className="gap-2"
-                  onClick={() => window.location.href = 'mailto:support@optimizacademy.com'}
+                  onClick={() => window.location.href = content.support.buttons.contact.href}
                 >
                   <Mail className="h-5 w-5" />
-                  Contacter le support
+                  {content.support.buttons.contact.text}
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
                   className="bg-white/10 border-white/30 text-white hover:bg-white/20 gap-2"
-                  onClick={() => window.open('https://optimizacademy.com/faq', '_blank')}
+                  onClick={() => window.open(content.support.buttons.faq.href, '_blank')}
                 >
-                  Voir les questions fréquentes
+                  {content.support.buttons.faq.text}
                 </Button>
               </div>
             </CardContent>
@@ -255,15 +206,15 @@ export default function ConfirmationPage() {
           {/* Contact Info */}
           <div className="mt-8 text-center text-sm text-muted-foreground">
             <p className="mb-2">
-              Questions ? Contactez-nous à{' '}
-              <a href="mailto:support@optimizacademy.com" className="text-primary font-medium hover:underline">
-                support@optimizacademy.com
+              {content.contact.intro}{' '}
+              <a href={`mailto:${content.contact.email}`} className="text-primary font-medium hover:underline">
+                {content.contact.email}
               </a>
             </p>
             <p>
-              Ou appelez-nous au{' '}
-              <a href="tel:+33123456789" className="text-primary font-medium hover:underline">
-                +33 1 23 45 67 89
+              {content.contact.phoneLabel}{' '}
+              <a href={`tel:${content.contact.phone}`} className="text-primary font-medium hover:underline">
+                {content.contact.phone}
               </a>
             </p>
           </div>
@@ -273,9 +224,9 @@ export default function ConfirmationPage() {
             <Button
               size="lg"
               className="px-8 py-6 text-lg"
-              onClick={() => router.push('/career-assessment')}
+              onClick={() => router.push(content.cta.href)}
             >
-              Accéder à Mon Espace
+              {content.cta.text}
               <ArrowRight className="ml-2" />
             </Button>
           </div>
