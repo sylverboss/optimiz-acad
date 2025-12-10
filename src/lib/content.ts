@@ -220,6 +220,66 @@ export const content = {
         description: "Merci d'avoir confirmé votre adresse e-mail. Vous êtes maintenant prêt à recevoir nos meilleures stratégies et conseils pour transformer votre carrière.",
         buttonText: "Continuer vers le site"
     },
+    clarifiePage: {
+        hero: {
+            title: "Arrêter de chercher. Commencer à trouver.",
+            subtitle: "La clarté ne se trouve pas dans le bruit du monde extérieur, mais dans le silence où l'on s'écoute vraiment. Cette page est une invitation à faire une pause."
+        },
+        noiseVsSilence: {
+            title: "Le Bruit et le Silence",
+            noise: {
+                title: "Le Bruit des Autres",
+                description: "Les attentes familiales, la pression sociale, les fiches de paie, les titres sur LinkedIn... Depuis des années, vous naviguez dans un océan de \"il faut\" et \"tu devrais\". Ce bruit constant finit par ressembler à votre propre voix. Mais l'est-elle vraiment ?",
+                points: [
+                    "Suivre un chemin tout tracé qui ne vous ressemble pas.",
+                    "Comparer votre parcours à celui des autres.",
+                    "Choisir la sécurité au détriment de l'alignement."
+                ]
+            },
+            silence: {
+                title: "Le Silence Intérieur",
+                description: "La clarté émerge quand on ose se déconnecter. Ce n'est pas de l'égoïsme, c'est une nécessité. C'est dans cet espace que l'on peut enfin entendre cette petite voix qui sait, au fond, ce qui est juste pour nous.",
+                points: [
+                    "Identifier ce qui vous donne de l'énergie.",
+                    "Redécouvrir vos talents naturels, pas seulement vos compétences.",
+                    "Définir le succès selon vos propres termes."
+                ]
+            }
+        },
+        quote: {
+            text: "Jusqu'à ce que vous rendiez l'inconscient conscient, il dirigera votre vie et vous appellerez cela le destin.",
+            author: "Carl Jung"
+        },
+        rightQuestions: {
+            title: "Les Vraies Questions",
+            subtitle: "Le problème n'est pas de ne pas avoir de réponses. C'est de se poser les mauvaises questions.",
+            wrong: {
+                title: "Arrêtez de demander :",
+                questions: [
+                    "Quel métier paye bien ?",
+                    "Comment obtenir une promotion rapidement ?",
+                    "Qu'est-ce que je suis censé faire ?",
+                    "Quel est le chemin le plus sûr ?"
+                ]
+            },
+            right: {
+                title: "Commencez à demander :",
+                questions: [
+                    "Quel type de problèmes j'aime résoudre ?",
+                    "Quand est-ce que je me sens le plus vivant ?",
+                    "Quelle contribution je veux apporter ?",
+                    "A quoi ressemblerait une vie alignée pour moi ?"
+                ]
+            }
+        },
+        cta: {
+            title: "La clarté n'est pas une destination, c'est un point de départ.",
+            subtitle: "Prêt à faire le premier pas ? Notre évaluation de carrière gratuite est conçue pour être ce point de départ. Sans jargon, sans promesses vagues. Juste un miroir honnête.",
+            buttonText: "Commencer mon évaluation gratuite",
+            buttonHref: "/career-assessment",
+            subtext: "Gratuit • 100% confidentiel • Sans engagement"
+        }
+    },
     footer: {
         brand: {
           name: "OPTIMIZ ACADEMY",

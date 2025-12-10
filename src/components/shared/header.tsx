@@ -1,10 +1,16 @@
+
+'use client';
+
 import { Star } from 'lucide-react';
 import { content } from '@/lib/content';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
 
 export default function Header() {
   const { title, navLinks, contactButton } = content.header;
+  const pathname = usePathname();
+
   return (
     <header className="py-4 px-4 md:px-6 lg:px-8 border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="container mx-auto flex items-center justify-between">
@@ -15,18 +21,24 @@ export default function Header() {
           </h1>
         </div>
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-          {navLinks.map((link) => (
-            <a
-              key={link.text}
-              href={link.href}
-              className={cn(
-                "text-foreground/80 hover:text-primary transition-colors relative",
-                link.specialEffect && "text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-500 to-orange-500 animate-text-spotlight"
-              )}
-            >
-              {link.text}
-            </a>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <a
+                key={link.text}
+                href={link.href}
+                className={cn(
+                  "text-foreground/80 hover:text-primary transition-colors relative",
+                  {
+                    "text-primary font-semibold": isActive,
+                    "text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-500 to-orange-500 animate-text-spotlight": link.specialEffect && !isActive,
+                  }
+                )}
+              >
+                {link.text}
+              </a>
+            )
+          })}
         </nav>
         <div className="hidden md:block">
             <Button asChild>
